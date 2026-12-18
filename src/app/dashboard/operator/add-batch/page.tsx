@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { DashboardPlaceholder } from "@/features/dashboard/components/DashboardPlaceholder";
+import { AddBatchView } from "@/features/operator/components/BatchFormView";
 
 export const metadata: Metadata = { title: "Add a batch" };
 
 export default function Page() {
-  return <DashboardPlaceholder role="operator" title="Add a batch" description="The form to list a new harvest batch will be here." />;
+  return <AddBatchView />;
 }
