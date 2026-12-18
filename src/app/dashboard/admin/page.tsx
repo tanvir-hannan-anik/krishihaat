@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { WelcomeCard } from "@/features/dashboard/components/WelcomeCard";
+import { AdminOverview } from "@/features/admin/components/AdminOverview";
 
 export const metadata: Metadata = { title: "Admin dashboard" };
 
-export default function AdminDashboardPage() {
-  return <WelcomeCard />;
+export default function Page() {
+  return <AdminOverview />;
 }
