@@ -50,6 +50,17 @@ async function hasValidSession(request: NextRequest) {
   }
 }
 
+/**
+ * /login and /register skip the proxy for router PREFETCHES (e.g. a "Log in" link still on screen
+ * right after signing in): a redirected prefetch is unusable and surfaces as a failed RSC request.
+ * Next strips `next-router-prefetch` from request.headers inside the proxy, so this can only be
+ * decided in the matcher. Real navigations still run the check; GuestOnly covers cached pages.
+ */
 export const config = {
-  matcher: ["/dashboard/:path*", "/payment/:path*", "/login", "/register"],
+  matcher: [
+    "/dashboard/:path*",
+    "/payment/:path*",
+    { source: "/login", missing: [{ type: "header", key: "next-router-prefetch" }] },
+    { source: "/register", missing: [{ type: "header", key: "next-router-prefetch" }] },
+  ],
 };

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AuthShell } from "@/features/auth/components/AuthShell";
+import { GuestOnly } from "@/features/auth/components/GuestOnly";
 import { RegisterForm } from "@/features/auth/components/RegisterForm";
 
 export const metadata: Metadata = { title: "Create account" };
@@ -20,7 +21,9 @@ export default function RegisterPage() {
           </div>
         }
       >
-        <RegisterForm />
+        <GuestOnly>
+          <RegisterForm />
+        </GuestOnly>
       </Suspense>
     </AuthShell>
   );

@@ -126,6 +126,8 @@ Three layers, from cheapest to authoritative:
 
 **Post-login redirect:** `?redirect=` is accepted only via `safeRedirect` (relative, not `//`, not /login or /register). Email login goes to it or straight to the role home (role comes back in the sign-in response); Google uses `callbackURL = origin + (redirect ?? "/dashboard")`.
 
+**Prefetches:** Next strips `next-router-prefetch` from `request.headers` inside the proxy, so `/login` and `/register` are matched with `missing: [{ type: "header", key: "next-router-prefetch" }]`. A redirected prefetch is unusable. A page that still comes from the prefetch cache is handled by `GuestOnly`, which redirects a signed-in user on the client.
+
 The cookie is first-party and both checks run on the server, so **reloading any private route keeps the user in place with no flash** (G9, G10).
 The API still enforces everything again; the client guards are UX only.
 

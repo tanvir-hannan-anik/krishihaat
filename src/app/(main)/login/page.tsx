@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthShell } from "@/features/auth/components/AuthShell";
+import { GuestOnly } from "@/features/auth/components/GuestOnly";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -11,7 +12,9 @@ export default function LoginPage() {
     <AuthShell photo="/photos/rice_farmer.jpg" photoCaption="Pexels">
       {/* useSearchParams (?redirect, ?error) needs a Suspense boundary */}
       <Suspense fallback={<AuthFormSkeleton />}>
-        <LoginForm />
+        <GuestOnly>
+          <LoginForm />
+        </GuestOnly>
       </Suspense>
     </AuthShell>
   );
