@@ -88,6 +88,9 @@ Update at the end of every segment. Master checklist: workspace `../REQUIREMENTS
 59. `feat(i18n): add an English / Bangla switch to the navbar`
 60. `feat(i18n): translate the public pages into Bangla`
 61. `docs: record the Ask Moyna layout and the Bangla switch`
+62. `feat(i18n): translate the dashboard shell and shared building blocks`
+63. `feat(i18n): translate the buyer, operator and admin dashboards`
+64. `docs: record the dashboard translation`
 
 ## Owner actions
 - Rename the client's `.env` to `.env.local` (G4 asks for `.env.local`; both are git-ignored and Next loads either).
