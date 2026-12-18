@@ -140,7 +140,7 @@ The API still enforces everything again; the client guards are UX only.
 ## 5. Rendering strategy
 | Page | Rendering | Reason |
 |---|---|---|
-| Home, /batches, /batches/[id], /about | Server Components (`fetch` with short `revalidate`, `no-store` for availability) | SEO; reload-safe; Challenge 1 filters come from `searchParams` |
+| Home, /batches, /batches/[id], /about | Server Components; availability reads are `no-store` and stream inside `<Suspense>` (frame prerendered) | SEO; reload-safe; Challenge 1 filters come from `searchParams` |
 | Filters / search / sort / pagination | Client component that writes URL params (`router.push`, page reset to 1) | State lives in the URL |
 | Pre-order panel, Moyna chat, all dashboards, profile | Client Components + React Query | Need a token and interactivity |
 | Payment result pages | Client (reads `?tranId`, fetches the order with the token) | |
@@ -207,3 +207,21 @@ dashboard/layout.tsx (static shell, prerendered)
 | Signed-in user in client UI | `useCurrentUser()` → `{ user, role, isLoggedIn, isPending, isVerified }` |
 | Data | feature `api.ts` → `apiGet/apiPost/apiPatch/apiPut/apiDelete` (browser, Bearer) or `serverFetch` (RSC, public) |
 
+## 10. Public pages (Segment 12)
+| Route | Built from | Data |
+|---|---|---|
+| `/` | `features/home/components/*` (Hero + ClosingSoon, LatestBatches, HowItWorks, HarvestCalendar, SellerCta) | `getBatches` (server, `no-store`) |
+| `/batches` | `BatchFilters` (client, writes the URL) + `BatchGrid` + `Pagination` (server links) | `parseBatchQuery(searchParams)` → `getBatches({...q, limit: 9})` |
+| `/batches/[id]` | `BatchFacts`, `OperatorCard`, `ReservePanel` (client), `MobileReserveBar`, related batches | `getBatch` (React `cache`, shared with `generateMetadata`); 404/400 → `not-found.tsx` |
+| `/payment/{success,sold-out,fail,cancel,pending}` | `PaymentResult` (client) | `useOrderByTran`, `useVerifyPayment`, `useMyPayments` |
+| `/about` | static | none |
+
+**Order flow:** `ReservePanel` decides the state (closed → sold out → expired → session loading → guest → non-buyer → buyer form). The buyer form posts `{batchId, quantityKg, deliveryAddress, buyerPhone, deliveryDistrict}` via `useCreateOrder`, then `window.location.assign(gatewayUrl)`. Totals shown are display-only; the server computes the charge.
+
+**Server reads** live in `features/batches/api.server.ts` (`server-only`): `getBatches`, `getBatch`, `requestTime`. Client mutations and token-bound reads live in `features/*/api.ts` hooks.
+
+**Motion:** `Reveal` (scroll-in) and `HeroIntro` use `motion`; `MotionConfig reducedMotion="user"` in `Providers`.
+
+**Navbar** is wrapped in `<Suspense fallback={<NavbarFallback/>}>` because `usePathname` on dynamic routes needs it under Cache Components.
+
+**Gotcha:** a horizontal scroll box (`overflow-x-auto`) must be `relative`, or `sr-only` children (absolute) escape it and widen the page on phones.
