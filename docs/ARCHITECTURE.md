@@ -1,6 +1,6 @@
 # KrishiHaat Client: Architecture
 
-> Status: **approved design, not yet implemented** (Segment 2). The API contract lives in the server repo (`krishihaat_server/docs/API.md`). This repo only consumes it.
+> Status: **implemented through Segment 11** (auth, route protection, frontend foundation). Designed in Segment 2. The API contract lives in the server repo (`krishihaat_server/docs/API.md`). This repo only consumes it.
 
 ## 1. Stack
 | Concern | Choice | Notes |
@@ -32,7 +32,7 @@ krishihaat/
 │  │  ├─ layout.tsx                  # <html> fonts, <Providers>, <Toaster>
 │  │  ├─ globals.css                 # @import "tailwindcss" + kit theme + khata/stamp/tally
 │  │  ├─ not-found.tsx               # farm-themed 404 + Back to Home
-│  │  ├─ error.tsx · global-error.tsx
+│  │  ├─ global-error.tsx            # own <html>; (main)/error.tsx and dashboard/error.tsx keep their chrome
 │  │  ├─ (main)/                     # Navbar + Footer layout
 │  │  │  ├─ layout.tsx
 │  │  │  ├─ page.tsx                 # Home
@@ -54,10 +54,12 @@ krishihaat/
 │  │     ├─ operator/  layout.tsx · page · add-batch/ · my-batches/ · my-batches/[id]/
 │  │     └─ admin/     layout.tsx · page · crops/ · users/ · batches/ · transactions/
 │  ├─ components/
-│  │  ├─ ui/          # shadcn generated (button, input, dialog, dropdown-menu, table, select, sheet, skeleton, badge…)
-│  │  ├─ brand/       # Logo, Moyna, Stamp, KgTally, KhataPanel, XLogo
-│  │  ├─ layout/      # Navbar, UserMenu, MobileNav, Footer, DashboardShell, Sidebar, Topbar
-│  │  └─ shared/      # StatusBadge, EmptyState, ConfirmDialog, StatCard, DataTable, Pagination, PageHeader, Skeletons, PriceTag
+│  │  ├─ ui/          # shadcn generated (button*, input, alert-dialog, sheet, tooltip, dropdown-menu, select, skeleton, badge…) *kit variants
+│  │  ├─ brand/       # Logo (color | white | mark), SocialIcons (XLogo, Facebook, Instagram, YouTube)
+│  │  ├─ layout/      # Navbar (+ full-screen mobile menu), Footer
+│  │  │  └─ dashboard/ # ShellProvider, SidebarContainer, SidebarNav, Topbar, SessionParts (server)
+│  │  └─ shared/      # StatusBadge, EmptyState, ErrorState, RouteError, PageHeader, StatStrip, ConfirmDialog,
+│  │                  # Moyna, MoynaLoader, KgTally, Stamp, UserAvatar, ComingSoon (later: DataTable, Pagination)
 │  ├─ features/                      # one folder per domain: api + hooks + components + schemas
 │  │  ├─ auth/        # LoginForm, RegisterForm, GoogleButton, schemas, useCurrentUser
 │  │  ├─ batches/     # api.ts, queries.ts, BatchCard, BatchGrid, BatchFilters, BatchForm, PreOrderPanel, BatchStatusActions
@@ -67,7 +69,10 @@ krishihaat/
 │  │  ├─ admin/       # api.ts, UsersTable, RevenueChart
 │  │  ├─ ai/          # api.ts, MoynaChat, DescriptionWriter
 │  │  └─ profile/     # ProfileForm, ImageUpload
+│  ├─ hooks/                         # useCurrentUser (session → user/role/isVerified), usePersistentFlag
 │  ├─ lib/
+│  │  ├─ format.ts                   # formatBDT (৳), formatKg, formatDate(Time), daysUntil, initials
+│  │  ├─ api/errors.ts               # ApiError + errorMessage (shared by server and client code)
 │  │  ├─ auth-client.ts              # createAuthClient({ baseURL: APP_URL, plugins:[jwtClient(), inferAdditionalFields(...)] })
 │  │  ├─ api/http.ts                 # axios instance: baseURL=NEXT_PUBLIC_API_URL, Bearer interceptor, error normaliser
 │  │  ├─ api/token.ts                # JWT cache: authClient.token(), refresh ~60 s before exp
@@ -80,7 +85,8 @@ krishihaat/
 │  │  ├─ districts.ts · categories.ts
 │  │  ├─ status.ts                   # from the kit status-badges.ts, the single badge colour source
 │  │  ├─ routes.ts                   # ROLE_HOME = { user:"/dashboard/user", operator:…, admin:… }
-│  │  └─ nav.ts                      # public nav + sidebar menus per role
+│  │  ├─ nav.ts                      # PUBLIC_NAV, DASHBOARD_NAV per role, DASHBOARD_EYEBROW, isNavActive
+│  │  └─ site.ts                     # tagline, contact, socials (kit placeholders, ADR-C16)
 │  ├─ providers/Providers.tsx        # QueryClientProvider (+ ThemeProvider if dark mode is picked)
 │  └─ types/                         # ApiResponse<T>, ApiError, Batch, Crop, Order, Payment, SessionUser
 ├─ docs/ · CLAUDE.md · README.md · .env.example · next.config.ts · components.json
@@ -166,3 +172,38 @@ The client holds **no secrets**. BetterAuth, Google, SSLCommerz and Gemini secre
 - Vercel project `krishihaat`, framework preset Next.js, env vars as above.
 - After the first deploy: add the client URL to the server's `CLIENT_URL` (CORS + trustedOrigins), set the server's `BETTER_AUTH_URL` to the client URL, add the Google redirect `https://<client>/api/auth/callback/google`.
 - Smoke test: hard-reload every route logged out and logged in (each role), complete the Google login, complete a sandbox payment end to end.
+
+## 9. Frontend foundation (Segment 11)
+
+### Layouts
+| Area | Layout | Loading (L6) | Errors |
+|---|---|---|---|
+| Public `(main)` | `Navbar` (sticky, turmeric underline on the active link, full-screen mobile menu = kit M2) + page + `Footer` | `(main)/loading.tsx` → `MoynaLoader` (kit "Loading" screen) | `(main)/error.tsx` → `RouteError` inside navbar/footer |
+| Dashboard | `ShellProvider` → `SidebarContainer` (260 px, 76 px collapsed, khata margin rule; left sheet below `lg`) + `Topbar` + page | `dashboard/loading.tsx` → `DashboardSkeleton` (title, stat strip, two panels) | `dashboard/error.tsx` → `RouteError` inside the shell |
+| Root | n/a | n/a | `global-error.tsx` (own document), `not-found.tsx` |
+
+```
+dashboard/layout.tsx (static shell, prerendered)
+└─ ShellProvider (mobile sheet state)
+   ├─ SidebarContainer ── <Suspense SidebarSkeleton> SessionSidebar (server: getServerSession) → SidebarNav (client)
+   └─ column
+      ├─ <Suspense TopbarSkeleton> SessionTopbar (server) → Topbar (client; follows the live session after edits)
+      └─ main → <Suspense DashboardSkeleton> RoleGate → role layout (RoleGate role) → page
+```
+`getServerSession` is wrapped in React `cache`, so the three session reads are one request to the API.
+
+### Role-based navigation
+`constants/nav.ts` is the single menu definition: `DASHBOARD_NAV[role]` (icons, `exact` for overview pages, `needsVerification` for the operator's *Add a batch*). Active state uses `isNavActive`. Every menu entry has a route; pages built in later segments currently render `DashboardPlaceholder` behind the real role gate.
+
+### Shared building blocks (use these, don't restyle per page)
+| Need | Component |
+|---|---|
+| Page title | `PageHeader` (eyebrow from `DASHBOARD_EYEBROW[role]`, `size="page"` on public pages) |
+| Status pill | `StatusBadge status="dispatched"`, or a raw server value like `"VALID"` |
+| KPI row | `StatStrip` / `StatStripSkeleton` |
+| Empty / error | `EmptyState` (Moyna pose + up to 2 actions), `ErrorState` (retry) |
+| Destructive action | `ConfirmDialog` (async `onConfirm`, stays open while pending, optional extra fields) |
+| Brand marks | `KgTally`, `Stamp`, `Moyna`, `UserAvatar` (role-coloured initials) |
+| Signed-in user in client UI | `useCurrentUser()` → `{ user, role, isLoggedIn, isPending, isVerified }` |
+| Data | feature `api.ts` → `apiGet/apiPost/apiPatch/apiPut/apiDelete` (browser, Bearer) or `serverFetch` (RSC, public) |
+
