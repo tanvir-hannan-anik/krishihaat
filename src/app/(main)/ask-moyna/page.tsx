@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/shared/ComingSoon";
+import { AskMoynaView } from "@/features/moyna/components/AskMoynaView";
 
-export const metadata: Metadata = { title: "Ask Moyna" };
+export const metadata: Metadata = {
+  title: "Ask Moyna",
+  description: "Ask Moyna, KrishiHaat's AI harvest helper, about crops, prices, delivery and storage. She answers from the batches open right now.",
+};
 
-/** Placeholder until this page's segment is built. */
+/** /ask-moyna (kit 05): the full-page chat. Same conversation as the floating launcher. */
 export default function AskMoynaPage() {
-  return <ComingSoon title="Ask Moyna" body="Moyna, our harvest helper, is resting for now. She'll answer your questions soon." />;
+  return <AskMoynaView />;
 }

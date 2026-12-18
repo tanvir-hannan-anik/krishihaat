@@ -5,6 +5,7 @@ import { ShellProvider } from "@/components/layout/dashboard/ShellProvider";
 import { SidebarContainer } from "@/components/layout/dashboard/SidebarContainer";
 import { DashboardSkeleton } from "@/features/dashboard/components/DashboardSkeleton";
 import { RoleGate } from "@/features/dashboard/components/RoleGate";
+import { MoynaLauncher } from "@/features/moyna/components/MoynaLauncher";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -36,6 +37,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </main>
         </div>
       </div>
+      {/* Buyers can ask Moyna from their dashboard too (hidden for operators and admins). */}
+      <Suspense fallback={null}>
+        <MoynaLauncher />
+      </Suspense>
     </ShellProvider>
   );
 }

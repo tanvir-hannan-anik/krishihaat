@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { NavbarFallback } from "@/components/layout/NavbarFallback";
+import { MoynaLauncher } from "@/features/moyna/components/MoynaLauncher";
 
 export default function MainLayout({ children }: { children: ReactNode }) {
   return (
@@ -14,6 +15,10 @@ export default function MainLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <Footer />
+      {/* Moyna, the floating AI helper (reads the path and session: request-time, so behind Suspense). */}
+      <Suspense fallback={null}>
+        <MoynaLauncher />
+      </Suspense>
     </>
   );
 }
