@@ -2,7 +2,7 @@
 
 Update at the end of every segment. Master checklist: workspace `../REQUIREMENTS-CHECKLIST.md` (not committed).
 
-**Meaningful commits: 52 / 20** (pushed through Segment 13; Segment 14 in progress)
+**Meaningful commits: 54 / 20** (pushed through Segment 13; Segment 14 in progress)
 
 | Segment | Date | Scope | Client outcome | Commits |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@ Update at the end of every segment. Master checklist: workspace `../REQUIREMENTS
 | 13 | 2026-12-18 | Role dashboards | **Shared:** URL filter chips (`?status=`, reload/Back safe), `DataTable` (table from `md`, kit M5 cards below), `Panel`, `Thumb`, `DistrictSelect`, kit bar + area charts (one series, hover/focus tooltips, *Show as table*), shadcn dialog/textarea/switch. **Buyer:** overview (total/active orders, kilos, spent, recent orders, coming to you, unfinished payment → check), My orders with 7 status chips, Payment history (refund-pending shown from the order). **Operator:** overview from `/operator/stats` + kilos-per-batch chart + *Needs you* status moves; unverified → waiting banner, locked figures, no form; Add/Edit batch (zod mirror of the server rules, crop locked on edit, PATCH only changed fields, live buyer-card preview); My batches (chips, view, buyers, edit, delete when nothing sold, cancel with refund when sold, dispatch, deliver, all behind confirm dialogs; toast reports the order cascade); per-batch buyer list with server summary + CSV. **Admin:** overview from `/admin/stats` (revenue by category, orders per month, verification queue), Crops (category chips, add/edit dialog, activate/deactivate, delete with in-use toast), Users (5 tabs, verify / remove verification), All batches (read-only), Transactions (server revenue meta). **Profile:** kit 50 edit form via BetterAuth update-user; email/role locked; top bar updates without reload. **Fixed during testing:** phone overflow on chart pages (grid min-width). **Verified:** typecheck, lint, build; 110/110 real-browser checks per role (buyer, unverified + verified operator, admin), figures compared with the API, server 403s for unverified create and role change, phone/tablet overflow, no console/HTTP errors | 12 |
 | 14 (in progress) | 2026-12-18 | Stripe as the payment gateway | Server now opens Stripe Checkout (owner request; SSLCommerz sandbox unreachable, server ADR-052). Client unchanged in flow (it follows `gatewayUrl`); wording no longer hard-codes SSLCommerz: the reserve button and toast name the gateway the server returned, result pages name the order's `gateway`, About/How-it-works/admin copy is gateway-neutral. Types: `PaymentGateway`, `GATEWAY_LABEL`, `gateway` on orders/payments/create result. ADR-C29. **Verified:** typecheck, lint. Real Stripe round trip waits for the owner's `sk_test_` key | 1 |
 | 14 (cont.) | 2026-12-18 | Moyna chat + kit gaps | Owner request after comparing with the Figma board. **Moyna:** animated floating launcher bottom-right (greeting bubble, bob/hop, pose per state), chat panel (desktop card, full screen on phones), full `/ask-moyna` page with earlier chats (delete with confirm), suggestion chips, batch cards from the API, typing indicator, friendly 429/503/401/403 notices with the question kept; guests → log-in prompt, operators/admins → hidden / buyers-only note. **Kit gaps:** home operators band with live figures, home Ask Moyna band, batch details "Ask Moyna about this crop". Page scrollbar hidden. ADR-C30–C32. **Verified:** typecheck, lint, build; 45/45 Edge checks on an isolated stack (guest, buyer with real Gemini answers + DB batch cards, reload persistence, full page, 429, delete, batch tips, operator, mobile full-screen panel, reserve-bar offset, no sideways scroll, no console errors) | 5 |
+| 14 (cont.) | 2026-12-18 | Full-body animated Moyna | Owner request: the corner launcher shows Moyna's full body on a cream disc doing a new random activity every few seconds (sunglasses, dance, sing, wink, funny face, boxing, attitude, juggle, party, spin, love, sleep → wake); hover pokes her, listens/thinks with the chat. ADR-C33. **Verified:** typecheck, lint, build; Edge on desktop and phone: 12 distinct activities seen in 75 s, hover reaction, listen when open, no horizontal overflow, no console errors | 2 |
 
 ## Suggested commits (on approval)
 1. `docs: add architecture, PRD and project context`
@@ -78,6 +79,8 @@ Update at the end of every segment. Master checklist: workspace `../REQUIREMENTS
 50. `feat(home): add the live operators band, the Moyna band and batch tips`
 51. `style: hide the page scrollbar`
 52. `docs: record the Moyna chat and kit gap work`
+53. `feat(moyna): full-body animated Moyna in the corner with random activities`
+54. `docs: record the full-body Moyna`
 
 ## Owner actions
 - Rename the client's `.env` to `.env.local` (G4 asks for `.env.local`; both are git-ignored and Next loads either).
