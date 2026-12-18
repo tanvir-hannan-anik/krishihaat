@@ -172,6 +172,12 @@
   .kg-tally span.on {
     background: var(--color-turmeric-500);
   }
+  .kg-tally-sold span {
+    background: var(--color-paddy-100);
+  }
+  .kg-tally-sold span.on {
+    background: var(--color-paddy-600);
+  }
 }
 
 /* Loading bar used by <MoynaLoader> (kit "Loading" screen). */
