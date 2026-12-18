@@ -1,0 +1,25 @@
+node_modules/
+.next/
+out/
+build/
+coverage/
+.vercel/
+next-env.d.ts
+*.tsbuildinfo
+
+# env: commit only .env.example
+.env
+.env.*
+!.env.example
+
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# next.js / tooling
+/.pnp
+.pnp.*
+*.pem
