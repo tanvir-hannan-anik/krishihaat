@@ -2,22 +2,10 @@
 
 import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { env } from "@/lib/env";
+import { ApiError, type ServerErrorBody } from "./errors";
 import { clearAccessToken, getAccessToken } from "./token";
 
-/** Normalised API error: the server envelope `{ success:false, message, errorCode, errors? }`. */
-export class ApiError extends Error {
-  constructor(
-    public status: number,
-    public code: string,
-    message: string,
-    public fieldErrors: { path: string; message: string }[] = [],
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
-}
-
-type ServerErrorBody = { message?: string; errorCode?: string; errors?: { path: string; message: string }[] };
+export { ApiError };
 
 /** The one HTTP client for the Express API. Components use features/<x>/api.ts, never axios directly. */
 export const http = axios.create({ baseURL: `${env.API_URL}/api`, timeout: 20_000 });
@@ -54,8 +42,26 @@ http.interceptors.response.use(
   },
 );
 
-/** Unwraps `{ data, meta }` from the success envelope. */
+type Envelope<T, M> = { data: T; meta?: M; message?: string };
+const unwrap = <T, M>(body: Envelope<T, M>) => ({ data: body.data, meta: body.meta as M, message: body.message });
+
+/** Unwraps `{ data, meta }` from the success envelope. Feature api.ts files build on these helpers. */
 export async function apiGet<T, M = undefined>(url: string, params?: Record<string, unknown>) {
-  const res = await http.get<{ data: T; meta?: M }>(url, { params });
-  return { data: res.data.data, meta: res.data.meta as M };
+  return unwrap((await http.get<Envelope<T, M>>(url, { params })).data);
+}
+
+export async function apiPost<T, B = unknown>(url: string, body?: B) {
+  return unwrap((await http.post<Envelope<T, undefined>>(url, body)).data);
+}
+
+export async function apiPatch<T, B = unknown>(url: string, body?: B) {
+  return unwrap((await http.patch<Envelope<T, undefined>>(url, body)).data);
+}
+
+export async function apiPut<T, B = unknown>(url: string, body?: B) {
+  return unwrap((await http.put<Envelope<T, undefined>>(url, body)).data);
+}
+
+export async function apiDelete<T = null>(url: string) {
+  return unwrap((await http.delete<Envelope<T, undefined>>(url)).data);
 }
