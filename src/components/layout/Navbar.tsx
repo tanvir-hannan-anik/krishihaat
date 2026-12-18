@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -95,6 +95,11 @@ export function Navbar() {
                 <DropdownMenuItem asChild>
                   <Link href={roleHome(role)}>
                     <LayoutDashboard /> Dashboard
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard/profile">
+                    <UserRound /> My profile
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem variant="destructive" disabled={loggingOut} onSelect={() => void logout()}>
