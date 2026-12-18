@@ -1,13 +1,21 @@
 import type { Metadata } from "next";
+import { resolveImageUrl } from "@/lib/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 import { Reveal } from "@/components/shared/Reveal";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getBatch, getBatches, requestTime } from "@/features/batches/api.server";
+import {
+  getBatch,
+  getBatches,
+  requestTime,
+} from "@/features/batches/api.server";
 import { BatchFacts } from "@/features/batches/components/BatchFacts";
-import { BatchGrid, BatchGridSkeleton } from "@/features/batches/components/BatchGrid";
+import {
+  BatchGrid,
+  BatchGridSkeleton,
+} from "@/features/batches/components/BatchGrid";
 import { BatchImage } from "@/features/batches/components/BatchImage";
 import { MobileReserveBar } from "@/features/batches/components/MobileReserveBar";
 import { OperatorCard } from "@/features/batches/components/OperatorCard";
@@ -16,18 +24,24 @@ import { MoynaBatchTips } from "@/features/moyna/components/MoynaBatchTips";
 import { ShieldCheck } from "lucide-react";
 import type { Batch } from "@/types/domain";
 
-export async function generateMetadata({ params }: PageProps<"/batches/[id]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/batches/[id]">): Promise<Metadata> {
   const batch = await getBatch((await params).id);
   if (!batch) return { title: "Batch not found" };
   return {
     title: batch.title,
     description: `${batch.cropName} from ${batch.farmName}, ${batch.district}. ${batch.description.slice(0, 120)}`,
-    openGraph: { images: [batch.image] },
+    openGraph: {
+      images: [resolveImageUrl(batch.image) ?? "/photos/haat_baskets.jpg"],
+    },
   };
 }
 
 /** /batches/[id] (P4–P8): any status is shown, with the reason it can or can't be ordered. */
-export default function BatchDetailsPage({ params }: PageProps<"/batches/[id]">) {
+export default function BatchDetailsPage({
+  params,
+}: PageProps<"/batches/[id]">) {
   return (
     <Suspense fallback={<DetailsSkeleton />}>
       <BatchDetails params={params} />
@@ -35,7 +49,9 @@ export default function BatchDetailsPage({ params }: PageProps<"/batches/[id]">)
   );
 }
 
-async function BatchDetails({ params }: Pick<PageProps<"/batches/[id]">, "params">) {
+async function BatchDetails({
+  params,
+}: Pick<PageProps<"/batches/[id]">, "params">) {
   const batch = await getBatch((await params).id);
   if (!batch) notFound();
   const now = await requestTime();
@@ -47,7 +63,10 @@ async function BatchDetails({ params }: Pick<PageProps<"/batches/[id]">, "params
           items={[
             { label: "Home", href: "/" },
             { label: "Harvest batches", href: "/batches" },
-            { label: batch.district, href: `/batches?district=${encodeURIComponent(batch.district)}` },
+            {
+              label: batch.district,
+              href: `/batches?district=${encodeURIComponent(batch.district)}`,
+            },
             { label: batch.title },
           ]}
         />
@@ -56,7 +75,12 @@ async function BatchDetails({ params }: Pick<PageProps<"/batches/[id]">, "params
           <div className="min-w-0">
             <Reveal y={10}>
               <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-sunk">
-                <BatchImage src={batch.image} alt={batch.title} priority sizes="(min-width: 1024px) 760px, 100vw" />
+                <BatchImage
+                  src={batch.image}
+                  alt={batch.title}
+                  priority
+                  sizes="(min-width: 1024px) 760px, 100vw"
+                />
               </div>
             </Reveal>
 
@@ -65,12 +89,19 @@ async function BatchDetails({ params }: Pick<PageProps<"/batches/[id]">, "params
                 {batch.category} · {batch.cropName}
               </p>
               {batch.status !== "open" && <StatusBadge status={batch.status} />}
-              {batch.status === "open" && batch.isSoldOut && <StatusBadge status="sold_out" />}
+              {batch.status === "open" && batch.isSoldOut && (
+                <StatusBadge status="sold_out" />
+              )}
             </div>
-            <h1 className="mt-2 text-4xl font-bold tracking-tight text-ink sm:text-5xl">{batch.title}</h1>
+            <h1 className="mt-2 text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+              {batch.title}
+            </h1>
             <p className="mt-3 flex items-center gap-2 text-ink">
               {batch.farmName}, {batch.district}
-              <ShieldCheck className="size-5 text-paddy-600" aria-label="Verified farmer group" />
+              <ShieldCheck
+                className="size-5 text-paddy-600"
+                aria-label="Verified farmer group"
+              />
             </p>
 
             <div className="mt-8">
@@ -81,10 +112,18 @@ async function BatchDetails({ params }: Pick<PageProps<"/batches/[id]">, "params
               <h2 id="about-harvest" className="text-2xl text-ink">
                 About this harvest
               </h2>
-              <p className="mt-3 max-w-3xl text-lg leading-relaxed whitespace-pre-line text-ink/85">{batch.description}</p>
+              <p className="mt-3 max-w-3xl text-lg leading-relaxed whitespace-pre-line text-ink/85">
+                {batch.description}
+              </p>
             </section>
 
-            {batch.isOrderable && <MoynaBatchTips cropName={batch.cropName} title={batch.title} district={batch.district} />}
+            {batch.isOrderable && (
+              <MoynaBatchTips
+                cropName={batch.cropName}
+                title={batch.title}
+                district={batch.district}
+              />
+            )}
           </div>
 
           <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
@@ -105,7 +144,12 @@ async function BatchDetails({ params }: Pick<PageProps<"/batches/[id]">, "params
 
 /** "More Fruit batches": other orderable batches in the same category. */
 async function RelatedBatches({ batch }: { batch: Batch }) {
-  const { batches } = await getBatches({ category: batch.category, available: true, sort: "harvest-asc", limit: 4 });
+  const { batches } = await getBatches({
+    category: batch.category,
+    available: true,
+    sort: "harvest-asc",
+    limit: 4,
+  });
   const related = batches.filter((b) => b._id !== batch._id).slice(0, 3);
   if (related.length === 0) return null;
   const now = await requestTime();
@@ -134,7 +178,11 @@ function RelatedSkeleton() {
 
 function DetailsSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 pt-6 pb-16 sm:px-6 lg:pt-8" role="status" aria-label="Loading batch">
+    <div
+      className="mx-auto w-full max-w-7xl px-4 pt-6 pb-16 sm:px-6 lg:pt-8"
+      role="status"
+      aria-label="Loading batch"
+    >
       <Skeleton className="h-4 w-72" />
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
         <div className="space-y-5">

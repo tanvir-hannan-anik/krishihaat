@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { resolveImageUrl } from "@/lib/image";
 import { cn } from "@/lib/utils";
 
 const FALLBACK = "/photos/haat_baskets.jpg";
@@ -25,7 +26,8 @@ export function BatchImage({
   priority?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
-  const url = failed || !src ? FALLBACK : src;
+  const resolved = resolveImageUrl(src);
+  const url = failed || !resolved ? FALLBACK : resolved;
   return (
     <Image
       src={url}
