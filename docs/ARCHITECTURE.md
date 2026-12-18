@@ -1,0 +1,166 @@
+# KrishiHaat Client: Architecture
+
+> Status: **approved design, not yet implemented** (Segment 2). The API contract lives in the server repo (`krishihaat_server/docs/API.md`). This repo only consumes it.
+
+## 1. Stack
+| Concern | Choice | Notes |
+|---|---|---|
+| Framework | **Next.js 16 App Router**, React 19 | `proxy.ts` replaces `middleware.ts` in Next 16 (confirmed in the BetterAuth Next docs) |
+| Language | TypeScript | Version pinned at scaffold. If `create-next-app` brings TS 7 and the tooling breaks, pin 5.9 |
+| Styling | Tailwind CSS v4 + the kit theme (`KrishiHaat-UI-v2/Theme`) | Tokens: paddy, turmeric, khata, river, plum, neutral |
+| Components | **shadcn/ui** (Radix primitives, code copied into `components/ui`) | Restyled to the kit; no competing theme system |
+| Motion | `motion` (framer-motion) | Hero, batch cards (entrance + hover), scroll reveal |
+| Auth | `better-auth/react` `createAuthClient` + `jwtClient` + `inferAdditionalFields` | Talks to its **own origin**; a rewrite proxies to the server |
+| Server state | `@tanstack/react-query` + `axios` | Dashboards: caching, invalidation after mutations |
+| Forms | `react-hook-form` + `zod` | Same rules as the server (duplicated on purpose; separate repos) |
+| Toasts | `sonner` | No `alert()` anywhere |
+| Charts | `recharts` | Admin overview |
+| Icons | `lucide-react` + a custom X (Twitter) logo SVG | |
+| Fonts | `next/font/google`: Anek Bangla (display), Hind Siliguri (body) | From the kit `fonts.ts` |
+
+## 2. Folder structure
+```
+krishihaat/
+├─ public/
+│  ├─ brand/         # logo SVGs/PNGs from the kit
+│  ├─ moyna/         # mascot poses
+│  ├─ photos/        # optimised kit photos (hero, sections, seed fallbacks)
+│  └─ favicon.ico, icon-*.png, site.webmanifest
+├─ src/
+│  ├─ proxy.ts                       # optimistic cookie gate (see §4)
+│  ├─ app/
+│  │  ├─ layout.tsx                  # <html> fonts, <Providers>, <Toaster>
+│  │  ├─ globals.css                 # @import "tailwindcss" + kit theme + khata/stamp/tally
+│  │  ├─ not-found.tsx               # farm-themed 404 + Back to Home
+│  │  ├─ error.tsx · global-error.tsx
+│  │  ├─ (main)/                     # Navbar + Footer layout
+│  │  │  ├─ layout.tsx
+│  │  │  ├─ page.tsx                 # Home
+│  │  │  ├─ loading.tsx
+│  │  │  ├─ batches/page.tsx         # RSC: reads searchParams → GET /api/batches
+│  │  │  ├─ batches/loading.tsx
+│  │  │  ├─ batches/[id]/page.tsx    # RSC details; notFound() on 404
+│  │  │  ├─ about/page.tsx
+│  │  │  ├─ ask-moyna/page.tsx       # AI assistant page (navbar item)
+│  │  │  ├─ login/page.tsx · register/page.tsx
+│  │  │  ├─ payment/{success,fail,cancel}/page.tsx
+│  │  │  └─ forbidden/page.tsx       # 403
+│  │  └─ dashboard/                  # Dashboard layout (sidebar + top bar)
+│  │     ├─ layout.tsx               # server: session required → <DashboardShell role>
+│  │     ├─ page.tsx                 # redirects to the role's home
+│  │     ├─ loading.tsx
+│  │     ├─ profile/page.tsx
+│  │     ├─ user/      layout.tsx (role guard) · page · orders/ · payments/
+│  │     ├─ operator/  layout.tsx · page · add-batch/ · my-batches/ · my-batches/[id]/
+│  │     └─ admin/     layout.tsx · page · crops/ · users/ · batches/ · transactions/
+│  ├─ components/
+│  │  ├─ ui/          # shadcn generated (button, input, dialog, dropdown-menu, table, select, sheet, skeleton, badge…)
+│  │  ├─ brand/       # Logo, Moyna, Stamp, KgTally, KhataPanel, XLogo
+│  │  ├─ layout/      # Navbar, UserMenu, MobileNav, Footer, DashboardShell, Sidebar, Topbar
+│  │  └─ shared/      # StatusBadge, EmptyState, ConfirmDialog, StatCard, DataTable, Pagination, PageHeader, Skeletons, PriceTag
+│  ├─ features/                      # one folder per domain: api + hooks + components + schemas
+│  │  ├─ auth/        # LoginForm, RegisterForm, GoogleButton, schemas, useCurrentUser
+│  │  ├─ batches/     # api.ts, queries.ts, BatchCard, BatchGrid, BatchFilters, BatchForm, PreOrderPanel, BatchStatusActions
+│  │  ├─ crops/       # api.ts, CropForm, CropTable
+│  │  ├─ orders/      # api.ts, OrdersTable, OrderCardMobile
+│  │  ├─ payments/    # api.ts, PaymentsTable, PaymentResult
+│  │  ├─ admin/       # api.ts, UsersTable, RevenueChart
+│  │  ├─ ai/          # api.ts, MoynaChat, DescriptionWriter
+│  │  └─ profile/     # ProfileForm, ImageUpload
+│  ├─ lib/
+│  │  ├─ auth-client.ts              # createAuthClient({ baseURL: APP_URL, plugins:[jwtClient(), inferAdditionalFields(...)] })
+│  │  ├─ api/http.ts                 # axios instance: baseURL=NEXT_PUBLIC_API_URL, Bearer interceptor, error normaliser
+│  │  ├─ api/token.ts                # JWT cache: authClient.token(), refresh ~60 s before exp
+│  │  ├─ api/server-fetch.ts         # RSC fetch for PUBLIC endpoints (revalidate / no-store)
+│  │  ├─ session.server.ts           # getServerSession(): forwards request cookies to API_URL/api/auth/get-session
+│  │  ├─ query-client.ts
+│  │  ├─ env.ts                      # zod-validated env
+│  │  └─ utils.ts                    # cn, formatBDT (৳), formatDate, daysUntil
+│  ├─ constants/
+│  │  ├─ districts.ts · categories.ts
+│  │  ├─ status.ts                   # from the kit status-badges.ts, the single badge colour source
+│  │  ├─ routes.ts                   # ROLE_HOME = { user:"/dashboard/user", operator:…, admin:… }
+│  │  └─ nav.ts                      # public nav + sidebar menus per role
+│  ├─ providers/Providers.tsx        # QueryClientProvider (+ ThemeProvider if dark mode is picked)
+│  └─ types/                         # ApiResponse<T>, ApiError, Batch, Crop, Order, Payment, SessionUser
+├─ docs/ · CLAUDE.md · README.md · .env.example · next.config.ts · components.json
+```
+
+**Placement rule:** a component used by one feature lives in `features/<x>/`. Once a second feature needs it, it moves to `components/shared/`. Pages stay thin: data loading plus composition.
+
+## 3. Communication with the server
+
+| Traffic | Path | Transport | Auth |
+|---|---|---|---|
+| Auth (sign-in/up, session, update-user, token, OAuth) | `/api/auth/*` on the **client origin** | Next rewrite → `${API_URL}/api/auth/*` | First-party httpOnly cookie |
+| Public reads in RSC (home, /batches, details) | `${API_URL}/api/...` | `fetch` on the server | none |
+| Protected calls (orders, dashboards, AI, admin) | `${NEXT_PUBLIC_API_URL}/api/...` | axios (browser) via CORS | `Authorization: Bearer <BetterAuth JWT>` |
+| Payment | browser → `gatewayUrl` (SSLCommerz) → server callback → 303 to `/payment/*` | | |
+
+`next.config.ts`:
+```ts
+async rewrites() { return [{ source: "/api/auth/:path*", destination: `${process.env.API_URL}/api/auth/:path*` }]; }
+```
+
+### Token lifecycle (Challenge 2)
+1. After login, `useSession()` holds the user (name, image, role).
+2. `http.ts` request interceptor → `getToken()` returns the cached JWT or calls `authClient.token()`, then sets the Bearer header.
+3. On 401 → clear the cache, refetch the token once, retry once. If it still fails the error is surfaced (the session itself is gone, so the next navigation hits the route gates).
+5. The token lives in memory only (`lib/api/token.ts`), never in localStorage; one in-flight request is shared; refreshed 60 s before `exp` (15-minute tokens).
+4. On sign-out → clear the token cache and `queryClient.clear()`.
+
+### Error handling
+- `http.ts` turns every failure into `ApiError { status, code, message, fieldErrors? }` (the server envelope: `errorCode`, `errors[]`).
+- Mutations: `onError → toast.error(err.message)`; field errors are mapped onto react-hook-form via `setError`.
+- Queries: an inline error state with Retry. A 403 inside the dashboard sends the user to `/forbidden`.
+- AI: 429 `AI_RATE_LIMITED` → Moyna "sorry" pose + a friendly retry message.
+- Route-level crashes → `error.tsx`; unknown routes or batches → `not-found.tsx`.
+
+## 4. Route protection (fixes the reload-redirect risk)
+Three layers, from cheapest to authoritative:
+1. **`proxy.ts`** (optimistic): matcher `/dashboard/:path*`, `/payment/:path*`, `/login`, `/register`. Uses `getSessionCookie(request)`:
+   - No cookie on a protected route → `/login?redirect=<path>`.
+   - On /login or /register the session is **validated** (one `get-session` call), not just the cookie, so a stale cookie never causes a loop. Valid → `safeRedirect(?redirect)` or `/dashboard` (which redirects to the role home).
+2. **`dashboard/layout.tsx`** (server): `RoleGate` → `getServerSession()` (React `cache`, one lookup per request) forwards cookies to the API. No session → `redirect("/login?redirect=<x-pathname>")`. With Cache Components this runs inside `<Suspense>`: the shell is prerendered and the redirect is streamed.
+3. **`dashboard/<role>/layout.tsx`** (server): `<RoleGate role="…">`; wrong role → `redirect(ROLE_HOME[role])` (the spec allows "own dashboard"). `/forbidden` is used for API 403s.
+
+**Post-login redirect:** `?redirect=` is accepted only via `safeRedirect` (relative, not `//`, not /login or /register). Email login goes to it or straight to the role home (role comes back in the sign-in response); Google uses `callbackURL = origin + (redirect ?? "/dashboard")`.
+
+The cookie is first-party and both checks run on the server, so **reloading any private route keeps the user in place with no flash** (G9, G10).
+The API still enforces everything again; the client guards are UX only.
+
+## 5. Rendering strategy
+| Page | Rendering | Reason |
+|---|---|---|
+| Home, /batches, /batches/[id], /about | Server Components (`fetch` with short `revalidate`, `no-store` for availability) | SEO; reload-safe; Challenge 1 filters come from `searchParams` |
+| Filters / search / sort / pagination | Client component that writes URL params (`router.push`, page reset to 1) | State lives in the URL |
+| Pre-order panel, Moyna chat, all dashboards, profile | Client Components + React Query | Need a token and interactivity |
+| Payment result pages | Client (reads `?tranId`, fetches the order with the token) | |
+
+## 6. Design system
+- Theme tokens come straight from `KrishiHaat-UI-v2/Theme/krishihaat-v2-theme.css` (Tailwind v4 `@theme`).
+- shadcn CSS variables (`--primary`, `--destructive`…) map to kit tokens (paddy-700, khata-600…), so shadcn components follow the brand without per-use overrides.
+- Brand primitives: `.khata` (order panel, receipts), `.stamp` (SOLD OUT / PAID / REFUND PENDING), `.kg-tally` (availability).
+- One `StatusBadge` reads `constants/status.ts`, so colours are identical in every dashboard.
+- Buttons follow the kit components sheet: primary (paddy), reserve (turmeric), outline, danger (khata), disabled.
+- `BatchCard` is fixed-ratio (image `aspect-[4/3]`), `h-full flex-col`, so every grid has equal-height cards.
+
+**Where the UI kit gives way to the spec:**
+- The order panel adds read-only Name/Email plus Delivery District.
+- Details uses a single image (the schema has one `image`).
+- There is no notification bell.
+
+## 7. Environments
+| Variable | Exposure | Dev | Prod |
+|---|---|---|---|
+| `NEXT_PUBLIC_APP_URL` | browser | `http://localhost:3000` | client Vercel URL |
+| `NEXT_PUBLIC_API_URL` | browser | `http://localhost:5000` | server URL |
+| `API_URL` | server only (rewrites, RSC fetch) | `http://localhost:5000` | server URL |
+| `NEXT_PUBLIC_IMGBB_API_KEY` | browser | only if D5 = client upload | |
+
+The client holds **no secrets**. BetterAuth, Google, SSLCommerz and Gemini secrets live only on the server.
+
+## 8. Deployment
+- Vercel project `krishihaat`, framework preset Next.js, env vars as above.
+- After the first deploy: add the client URL to the server's `CLIENT_URL` (CORS + trustedOrigins), set the server's `BETTER_AUTH_URL` to the client URL, add the Google redirect `https://<client>/api/auth/callback/google`.
+- Smoke test: hard-reload every route logged out and logged in (each role), complete the Google login, complete a sandbox payment end to end.
