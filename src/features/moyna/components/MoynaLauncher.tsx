@@ -7,9 +7,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Moyna } from "@/components/shared/Moyna";
 import { cn } from "@/lib/utils";
+import { useMoynaActivity } from "../activities";
 import { moynaStore } from "../store";
 import { useMoynaChat } from "../useMoynaChat";
 import { FOLLOW_UP_QUESTIONS, MoynaComposer, MoynaSuggestions, STARTER_QUESTIONS } from "./MoynaComposer";
+import { MoynaCharacter } from "./MoynaCharacter";
 import { MoynaFigure } from "./MoynaFigure";
 import { MoynaThread } from "./MoynaThread";
 
@@ -18,17 +20,20 @@ const HIDDEN_ON = [/^\/ask-moyna/, /^\/login/, /^\/register/, /^\/dashboard\/(op
 const GREETING_KEY = "kh-moyna-greeted";
 
 /**
- * Moyna in the bottom-right corner (kit 01b, M4): a turmeric disc that bobs, hops now and then and greets
- * new visitors with a speech bubble. Clicking opens the chat panel (full screen on phones). Same
+ * Moyna in the bottom-right corner: her full body standing on a cream disc (kit rule: always a solid disc
+ * behind her), never still: she dances, sings, puts on sunglasses, boxes, sulks, sleeps and wakes up
+ * (see activities.ts). Hovering pokes her; she listens while the chat is open and thinks while it waits.
+ * New visitors get a speech bubble once per session. Clicking opens the chat panel (full screen on phones). Same
  * conversation as /ask-moyna. Hidden for operators and admins: the AI answers buyers only.
  */
 export function MoynaLauncher() {
   const pathname = usePathname() ?? "/";
   const chat = useMoynaChat();
-  const { access, state, messages, pending, pose, send } = chat;
+  const { access, state, messages, pending, send } = chat;
   const open = state.open;
   const [greeting, setGreeting] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const { activity, react } = useMoynaActivity(open ? (pending ? "think" : "listen") : pending ? "think" : null);
 
   const hidden = HIDDEN_ON.some((re) => re.test(pathname)) || access === "other-role";
 
@@ -68,7 +73,7 @@ export function MoynaLauncher() {
 
   // Keep the newest message in view.
   useEffect(() => {
-    if (!open) return;
+    if (!open || messages.length === 0) return; // the welcome screen starts at the top
     const el = bodyRef.current;
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [open, messages.length, pending]);
@@ -114,8 +119,10 @@ export function MoynaLauncher() {
             style={{ transformOrigin: "100% 100%" }}
             className={cn(
               "fixed z-50 flex flex-col overflow-hidden bg-[#f6f7f2] shadow-2xl",
-              "inset-0 sm:inset-auto sm:right-6 sm:h-[min(660px,calc(100dvh-8.5rem))] sm:w-[400px] sm:rounded-xl sm:border sm:border-line",
-              raiseForReserveBar ? "sm:bottom-28 lg:bottom-24" : "sm:bottom-24",
+              "inset-0 sm:inset-auto sm:right-6 sm:w-[400px] sm:rounded-xl sm:border sm:border-line",
+              raiseForReserveBar
+                ? "sm:bottom-[236px] sm:h-[min(620px,calc(100dvh-17rem))] lg:bottom-[164px] lg:h-[min(620px,calc(100dvh-12rem))]"
+                : "sm:bottom-[164px] sm:h-[min(620px,calc(100dvh-12rem))]",
             )}
           >
             <header className="flex items-center gap-3 bg-paddy-800 px-4 py-3 text-white">
@@ -197,7 +204,7 @@ export function MoynaLauncher() {
               exit={{ opacity: 0, y: 8, scale: 0.9 }}
               transition={{ type: "spring", stiffness: 300, damping: 22 }}
               style={{ transformOrigin: "100% 100%" }}
-              className="absolute right-0 bottom-[84px] w-[min(280px,calc(100vw-2rem))]"
+              className="absolute right-0 bottom-[136px] w-[min(280px,calc(100vw-2rem))]"
             >
               <div className="relative rounded-xl border border-line bg-white p-4 pr-9 shadow-xl">
                 <button type="button" onClick={dismissGreeting} className="absolute top-2 right-2 rounded p-1 text-muted-foreground hover:bg-sunk" aria-label="Dismiss">
@@ -208,7 +215,7 @@ export function MoynaLauncher() {
                 <button type="button" onClick={toggle} className="mt-2 text-sm font-semibold text-paddy-700 hover:underline">
                   Ask Moyna
                 </button>
-                <span className="absolute -bottom-2 right-7 size-4 rotate-45 border-r border-b border-line bg-white" aria-hidden />
+                <span className="absolute -bottom-2 right-10 size-4 rotate-45 border-r border-b border-line bg-white" aria-hidden />
               </div>
             </motion.div>
           )}
@@ -216,44 +223,48 @@ export function MoynaLauncher() {
 
         <motion.button
           type="button"
-          onClick={toggle}
+          onClick={() => {
+            react();
+            toggle();
+          }}
+          onPointerEnter={react}
           aria-label={open ? "Close chat with Moyna" : "Chat with Moyna, our harvest helper"}
           aria-expanded={open}
-          whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.94 }}
-          className={cn(
-            "relative grid size-16 place-items-center rounded-full shadow-[0_10px_30px_-8px_rgba(14,36,24,0.55)] ring-4 ring-white outline-none focus-visible:ring-paddy-500",
-            open ? "bg-paddy-800" : "bg-turmeric-500",
-          )}
+          data-moyna-activity={activity}
+          whileTap={{ scale: 0.95 }}
+          className="group relative block h-[124px] w-[112px] outline-none"
         >
-          {!open && !greeting && messages.length === 0 && (
-            <span className="absolute inset-0 animate-ping rounded-full bg-turmeric-300/60 [animation-duration:2.4s]" aria-hidden />
-          )}
-          <AnimatePresence mode="wait" initial={false}>
-            {open ? (
-              <motion.span key="x" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }}>
-                <X className="size-7 text-white" />
-              </motion.span>
-            ) : (
+          {/* The solid disc she stands on. */}
+          <span
+            className={cn(
+              "absolute right-1 bottom-0 size-[92px] rounded-full shadow-[0_10px_30px_-8px_rgba(14,36,24,0.55)] ring-4 ring-white transition-colors group-focus-visible:ring-paddy-500",
+              open ? "bg-paddy-100" : "bg-[#F4EEDC]",
+            )}
+            aria-hidden
+          >
+            {!open && !greeting && messages.length === 0 && (
+              <span className="absolute inset-0 animate-ping rounded-full bg-turmeric-300/50 [animation-duration:2.6s]" />
+            )}
+          </span>
+          <span className="pointer-events-none absolute right-[-4px] bottom-[2px]" aria-hidden>
+            <MoynaCharacter activity={activity} size={116} />
+          </span>
+          <AnimatePresence>
+            {open && (
               <motion.span
-                key="bird"
-                initial={{ scale: 0.6, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1, y: [0, -4, 0, -10, 0, -3, 0], rotate: [0, 0, 0, -10, 8, -4, 0] }}
-                exit={{ scale: 0.6, opacity: 0 }}
-                transition={{
-                  scale: { type: "spring", stiffness: 300, damping: 18 },
-                  opacity: { duration: 0.2 },
-                  y: { duration: 2.6, repeat: Infinity, repeatDelay: 3.5, ease: "easeInOut" },
-                  rotate: { duration: 2.6, repeat: Infinity, repeatDelay: 3.5, ease: "easeInOut" },
-                }}
-                className="relative"
+                key="x"
+                initial={{ scale: 0, rotate: -90 }}
+                animate={{ scale: 1, rotate: 0 }}
+                exit={{ scale: 0, rotate: 90 }}
+                className="absolute top-6 left-0 grid size-8 place-items-center rounded-full bg-paddy-800 text-white ring-2 ring-white"
+                aria-hidden
               >
-                <Moyna pose="avatar" size={56} />
+                <X className="size-4" />
               </motion.span>
             )}
           </AnimatePresence>
-          {!open && pose !== "hello" && pending && (
-            <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-paddy-700 ring-2 ring-white" aria-hidden>
+          {!open && pending && (
+            <span className="absolute top-6 left-1 grid size-5 place-items-center rounded-full bg-paddy-700 ring-2 ring-white" aria-hidden>
               <span className="size-2 animate-pulse rounded-full bg-white" />
             </span>
           )}
