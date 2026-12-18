@@ -81,6 +81,13 @@ Update at the end of every segment. Master checklist: workspace `../REQUIREMENTS
 52. `docs: record the Moyna chat and kit gap work`
 53. `feat(moyna): full-body animated Moyna in the corner with random activities`
 54. `docs: record the full-body Moyna`
+55. `feat(batches): page numbers with "Page x of y" under the pager`
+56. `fix(images): load locally seeded photos from the site's own /photos folder`
+57. `feat(moyna): full-screen Ask Moyna page with the input pinned at the bottom`
+58. `refactor(moyna): give /ask-moyna its own footer-less layout`
+59. `feat(i18n): add an English / Bangla switch to the navbar`
+60. `feat(i18n): translate the public pages into Bangla`
+61. `docs: record the Ask Moyna layout and the Bangla switch`
 
 ## Owner actions
 - Rename the client's `.env` to `.env.local` (G4 asks for `.env.local`; both are git-ignored and Next loads either).
