@@ -225,3 +225,27 @@ dashboard/layout.tsx (static shell, prerendered)
 **Navbar** is wrapped in `<Suspense fallback={<NavbarFallback/>}>` because `usePathname` on dynamic routes needs it under Cache Components.
 
 **Gotcha:** a horizontal scroll box (`overflow-x-auto`) must be `relative`, or `sr-only` children (absolute) escape it and widen the page on phones.
+
+## 11. Dashboards (Segment 13)
+| Route | Component | API (Bearer) |
+|---|---|---|
+| `/dashboard/user` | `BuyerOverview` | `GET /orders/my` |
+| `/dashboard/user/orders` | `BuyerOrders` (`?status=`) | `GET /orders/my` |
+| `/dashboard/user/payments` | `BuyerPayments` | `GET /payments/my` + `/orders/my` |
+| `/dashboard/operator` | `OperatorOverview` | `GET /users/me`, `/operator/stats` (verified), `/batches/mine` |
+| `/dashboard/operator/add-batch` | `AddBatchView` → `BatchForm` | `GET /crops`, `POST /batches` |
+| `/dashboard/operator/my-batches` | `MyBatches` + `BatchActions` | `GET /batches/mine`, `PATCH /batches/:id/status`, `DELETE /batches/:id` |
+| `/dashboard/operator/my-batches/[id]/edit` | `EditBatchView` → `BatchForm` | `PATCH /batches/:id` (changed fields only) |
+| `/dashboard/operator/my-batches/[id]/orders` | `BatchOrdersView` | `GET /batches/:id/orders` |
+| `/dashboard/admin` | `AdminOverview` | `GET /admin/stats`, `/admin/users`, `PATCH /admin/users/:id/verify` |
+| `/dashboard/admin/crops` | `AdminCrops` + `CropDialog` | `GET /admin/crops`, `POST/PATCH/DELETE /crops` |
+| `/dashboard/admin/users` | `AdminUsers` | `GET /admin/users`, `PATCH /admin/users/:id/verify` |
+| `/dashboard/admin/batches` | `AdminBatches` (read-only) | `GET /admin/batches` |
+| `/dashboard/admin/transactions` | `AdminTransactions` | `GET /admin/payments` (+ revenue `meta`) |
+| `/dashboard/profile` | `ProfileView` | `GET /users/me`, BetterAuth `update-user` |
+
+**Shared dashboard pieces:** `FilterChips` + `useChipValue` (URL filters), `DataTable` (table ≥ md, cards below; wrapper is `relative`), `Panel`, `Thumb`, `DistrictSelect`, `charts/BarChart` + `charts/AreaChart` (+ `ChartTable`), `KgTally tone="sold"`, `useNow` (minute clock for countdowns, 0 during SSR), `applyFieldErrors` (server field errors → RHF).
+
+**Writes:** every destructive or irreversible action (delete batch, cancel/dispatch/deliver, delete crop, remove verification) goes through `ConfirmDialog`; success and failure are sonner toasts; mutations invalidate their query family (`operator`, `crops`, `admin`, `orders`).
+
+**Gotchas:** a grid that holds charts needs `grid-cols-1` (or `min-w-0` items) on phones, or the label row widens the page. Hidden (Activity) routes keep their DOM, so duplicate element ids exist off-screen; tests use `:visible`.

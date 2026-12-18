@@ -2,7 +2,7 @@
 
 Update at the end of every segment. Master checklist: workspace `../REQUIREMENTS-CHECKLIST.md` (not committed).
 
-**Meaningful commits: 34 / 20** (Segments 2–5 pushed; Segments 11–12 committed locally, not pushed)
+**Meaningful commits: 46 / 20** (pushed through Segment 12; Segment 13 pushed with this update)
 
 | Segment | Date | Scope | Client outcome | Commits |
 |---|---|---|---|---|
@@ -16,6 +16,7 @@ Update at the end of every segment. Master checklist: workspace `../REQUIREMENTS
 | 6–10 | 2026-12-18 | Server segments | Client untouched | – |
 | 11 | 2026-12-18 | Frontend foundation | Audited the UI kit (theme, status map, 43 screens) against the client. **Shell:** kit dashboard layout (sidebar with khata margin rule, soft-green active item, Ask Moyna card, Back to website + Log out; collapsible to icons, remembered; left sheet below `lg`) + top bar (photo, name, role badge, Home) with role menus from `constants/nav.ts`; frame prerendered, session parts stream. **Public chrome:** navbar to the kit (turmeric active underline, Sell your harvest / Login / Create account, full-screen M2 mobile menu), full footer (categories, contact, socials with the X logo, cached year). **Building blocks:** StatusBadge (kit colours), EmptyState/ErrorState, PageHeader, StatStrip, ConfirmDialog, MoynaLoader, KgTally, Stamp, UserAvatar; `useCurrentUser`; `lib/format.ts`; shared `ApiError`, `serverFetch`, `apiPost/Patch/Put/Delete`. **Routes:** role-gated placeholders for every dashboard menu entry; `loading.tsx` + `error.tsx` for public and dashboard, `global-error.tsx`. **Fixed during testing:** hydration error #418 on reload with the sidebar collapsed (ADR-C13). **Verified:** typecheck, lint, production build; 56/56 real-browser checks (Edge, isolated API + in-memory DB): guest/buyer/operator/admin menus, active states, wrong-role redirects, reload on private routes, collapse persistence, sidebar logout + toast, mobile menu and sheet, no horizontal overflow at 390/820 px, no console errors | 10 |
 | 12 | 2026-12-18 | Public pages | **Home:** kit hero (`rice_farmer.jpg`, Browse harvests / Sell your harvest → operator sign-up) with the khata *Closing soon* panel, the 6 newest open batches with kilos left + category chips, 4-step *How a pre-order works*, a **harvest calendar** built from real batches (Bangla seasons, current month), seller band. **/batches:** server search (title/crop), category + district (by division) filters, sort (newest, price ↑↓, harvest date), 9 per page; all state in the URL, filters reset to page 1, debounced search, Back/reload safe, invalid params ignored; skeletons + three empty states. **/batches/[id]:** facts (harvest date + countdown, minimum, delivery, kg left with tally), description, operator card, related batches, mobile sticky reserve bar, not-found page. **Reserve panel:** closed/sold-out/expired states; guest → login with `?redirect=` back; operator/admin see a disabled button with the reason; buyer form (read-only name/email, phone, district, address prefilled; zod min/max per batch; display-only live total) → `POST /orders` → gateway redirect; API errors → field errors or toast, stock errors refresh the page. **Payment pages** (success, sold-out, fail, cancel, pending) render from the order's real state (`/orders/by-tran`), not the URL. **About** to the kit with FAQ. **Fixed during testing:** home horizontal scroll on phones (sr-only cells escaping the calendar's scroll box). **Verified:** typecheck, lint, build; 64/64 real-browser checks (Edge, isolated API + in-memory DB), no console/HTTP errors | 10 |
+| 13 | 2026-12-18 | Role dashboards | **Shared:** URL filter chips (`?status=`, reload/Back safe), `DataTable` (table from `md`, kit M5 cards below), `Panel`, `Thumb`, `DistrictSelect`, kit bar + area charts (one series, hover/focus tooltips, *Show as table*), shadcn dialog/textarea/switch. **Buyer:** overview (total/active orders, kilos, spent, recent orders, coming to you, unfinished payment → check), My orders with 7 status chips, Payment history (refund-pending shown from the order). **Operator:** overview from `/operator/stats` + kilos-per-batch chart + *Needs you* status moves; unverified → waiting banner, locked figures, no form; Add/Edit batch (zod mirror of the server rules, crop locked on edit, PATCH only changed fields, live buyer-card preview); My batches (chips, view, buyers, edit, delete when nothing sold, cancel with refund when sold, dispatch, deliver, all behind confirm dialogs; toast reports the order cascade); per-batch buyer list with server summary + CSV. **Admin:** overview from `/admin/stats` (revenue by category, orders per month, verification queue), Crops (category chips, add/edit dialog, activate/deactivate, delete with in-use toast), Users (5 tabs, verify / remove verification), All batches (read-only), Transactions (server revenue meta). **Profile:** kit 50 edit form via BetterAuth update-user; email/role locked; top bar updates without reload. **Fixed during testing:** phone overflow on chart pages (grid min-width). **Verified:** typecheck, lint, build; 110/110 real-browser checks per role (buyer, unverified + verified operator, admin), figures compared with the API, server 403s for unverified create and role change, phone/tablet overflow, no console/HTTP errors | 12 |
 
 ## Suggested commits (on approval)
 1. `docs: add architecture, PRD and project context`
@@ -56,6 +57,20 @@ Update at the end of every segment. Master checklist: workspace `../REQUIREMENTS
 33. `feat(layout): stream the navbar behind a fallback and link sellers to operator sign-up`
 34. `docs: record segment 12 public pages`
 
+## Segment 13 commits
+35. `feat(ui): add dialog, textarea and switch primitives`
+36. `feat(shared): add filter chips, responsive data table, panels and kit charts`
+37. `feat(api): add dashboard types and protected operator, crop, admin and order hooks`
+38. `feat(buyer): build overview, order history with status filters and payment history`
+39. `feat(operator): build overview with verification state, server stats and kilos chart`
+40. `feat(operator): add and edit batches with live buyer preview`
+41. `feat(operator): manage my batches, status moves and per-batch buyer list`
+42. `feat(admin): build platform overview with stats, charts and verification queue`
+43. `feat(admin): manage crops with add/edit dialog, activation and guarded delete`
+44. `feat(admin): add users with operator verification, all batches and transactions`
+45. `feat(profile): edit name, photo, phone, district, address and farm name`
+46. `docs: record segment 13 dashboards`
+
 ## Owner actions
 - Rename the client's `.env` to `.env.local` (G4 asks for `.env.local`; both are git-ignored and Next loads either).
 - Replace the kit placeholder contact details and social URLs in `src/constants/site.ts` (ADR-C16).
@@ -63,7 +78,7 @@ Update at the end of every segment. Master checklist: workspace `../REQUIREMENTS
 - Register the Google redirect URI and test Google sign-in in a browser (server `docs/AUTH-SETUP.md`).
 
 ## Next
-- Segment 13 per plan: buyer dashboard (overview, My Orders with cancel, My Payments). Ask Moyna is still a placeholder until the AI segment.
+- Segment 14 per plan. `WelcomeCard` and `DashboardPlaceholder` are no longer used; delete them only with the owner's approval. Ask Moyna is still a placeholder until the AI segment.
 
 ## Known risks / spikes
 - `/api/auth` rewrite: verified locally (`next start`); Vercel and the live Google round trip still to verify.

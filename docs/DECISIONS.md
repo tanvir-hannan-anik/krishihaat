@@ -24,6 +24,12 @@
 | ADR-C20 | 2026-12-18 | Accepted | Batch images: `next/image` `unoptimized` for remote URLs with a fallback photo on error | Operators may paste any http(s) URL; no remotePatterns allow-list to maintain; a broken link never leaves an empty card |
 | ADR-C21 | 2026-12-18 | Accepted | Home's extra section is a harvest calendar computed from open batches; detail pages show up to 3 related batches of the same category | Real data only, no invented content; it helps buyers plan pre-orders |
 | ADR-C22 | 2026-12-18 | Accepted | Non-buyers see the reserve panel with a disabled button and the reason; guests get a Log in link with `?redirect=` | The spec forbids operator/admin orders; the server enforces it too (403) |
+| ADR-C23 | 2026-12-18 | Accepted | Dashboard figures come from the server: `/operator/stats`, `/admin/stats`, `/admin/payments` meta, `/batches/:id/orders` summary. Buyer figures and every chip count are derived from complete, unpaginated lists (`/orders/my`, `/batches/mine`, `/admin/*`) | No analytics from partial client data; `/orders/my/stats` is not mounted on the server, and the full order list gives the same numbers |
+| ADR-C24 | 2026-12-18 | Accepted | Dashboard list filters live in the URL (`?status=` / `?category=`) and filter the full list on the client | Reload/Back keep the filter; counts on every chip stay exact; lists are small per account |
+| ADR-C25 | 2026-12-18 | Accepted | Charts are hand-built (HTML + one stretched SVG path), not a chart library | One series each; kit look; hover/focus tooltips and a table view; no extra dependency on React 19.3 + compiler |
+| ADR-C26 | 2026-12-18 | Accepted | Images are pasted links (batch, crop, profile photo) with a live preview; no upload widget | D5 still open and no ImgBB key in the client; the server only accepts http(s) URLs |
+| ADR-C27 | 2026-12-18 | Accepted | Kit deviations: no *Save as draft* / *Write it with Moyna* (no draft state; AI writer is 501), no cancel *reason* field (status body is strict), transactions show buyer/operator emails (payment records hold emails) | Never fake a feature the API doesn't have |
+| ADR-C28 | 2026-12-18 | Accepted | Operator writes are gated in the UI by `isVerified` from `/users/me`; unverified operators see the waiting banner, locked figures and disabled actions, and `/operator/stats` is not called | Mirrors `requireVerifiedOperator`; avoids a 403 on load. The server stays the authority |
 
 ## Open decisions
 - **D5** Image upload path (client → ImgBB vs a server proxy).
