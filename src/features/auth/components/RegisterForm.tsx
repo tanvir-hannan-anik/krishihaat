@@ -140,7 +140,7 @@ export function RegisterForm() {
               control={control}
               name="district"
               render={({ field }) => (
-                <Select value={field.value || undefined} onValueChange={field.onChange}>
+                <Select value={field.value ?? ""} onValueChange={field.onChange}>
                   <SelectTrigger id="district" aria-invalid={Boolean(errors.district)} onBlur={field.onBlur} className={cn(fieldInputClass, "w-full data-[size=default]:h-12")}>
                     <SelectValue placeholder="Choose district" />
                   </SelectTrigger>
