@@ -9,6 +9,6 @@ const TONE = {
 } as const;
 
 /** Rubber stamp (kit brand primitive): SOLD OUT, PAID, REFUND PENDING. */
-export function Stamp({ children, tone = "khata", className }: { children: string; tone?: keyof typeof TONE; className?: string }) {
+export function Stamp({ children, tone = "khata", className }: { children: React.ReactNode; tone?: keyof typeof TONE; className?: string }) {
   return <span className={cn("stamp bg-white/85 uppercase", TONE[tone], className)}>{children}</span>;
 }

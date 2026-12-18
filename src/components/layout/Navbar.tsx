@@ -22,6 +22,8 @@ import { isNavActive, PUBLIC_NAV } from "@/constants/nav";
 import { roleHome } from "@/constants/routes";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { LanguageSwitch } from "@/i18n/LanguageSwitch";
+import { useT } from "@/i18n/t";
 import { cn } from "@/lib/utils";
 
 /** `/login?redirect=<here>` so the user comes back to the page they were on (A7). */
@@ -43,6 +45,7 @@ export function Navbar() {
   const { user, role, isPending } = useCurrentUser();
   const { logout, pending: loggingOut } = useLogout();
   const loginHref = useLoginHref();
+  const { t } = useT();
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
@@ -63,7 +66,7 @@ export function Navbar() {
                     active ? "font-semibold text-ink after:opacity-100" : "after:opacity-0",
                   )}
                 >
-                  {l.label}
+                  {t(l.label)}
                 </Link>
               </li>
             );
@@ -71,14 +74,15 @@ export function Navbar() {
         </ul>
 
         <div className="ml-auto flex items-center gap-2 sm:gap-4">
+          <LanguageSwitch className="hidden sm:inline-flex" />
           {isPending ? (
-            <Skeleton className="size-10 rounded-full" aria-label="Loading account" />
+            <Skeleton className="size-10 rounded-full" aria-label={t("Loading account")} />
           ) : user && role ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
                   className="flex items-center gap-1.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-paddy-600 focus-visible:ring-offset-2"
-                  aria-label="Account menu"
+                  aria-label={t("Account menu")}
                 >
                   <UserAvatar name={user.name} image={user.image} role={role} />
                   <ChevronDown className="hidden size-4 text-muted-foreground sm:block" aria-hidden />
@@ -93,30 +97,30 @@ export function Navbar() {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link href={roleHome(role)}>
-                    <LayoutDashboard /> Dashboard
+                    <LayoutDashboard /> {t("Dashboard")}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/dashboard/profile">
-                    <UserRound /> My profile
+                    <UserRound /> {t("My profile")}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" disabled={loggingOut} onSelect={() => void logout()}>
-                  <LogOut /> {loggingOut ? "Logging out…" : "Log out"}
+                  <LogOut /> {loggingOut ? t("Logging out…") : t("Log out")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
             <div className="hidden items-center gap-6 md:flex">
               <Link href="/register?as=operator" className="text-[15px] text-ink/85 hover:text-paddy-800">
-                Sell your harvest
+                {t("Sell your harvest")}
               </Link>
               <Link href={loginHref} className="text-[15px] font-semibold text-ink hover:text-paddy-800">
-                Login
+                {t("Login")}
               </Link>
               <Button asChild size="lg" className="h-11 px-5 font-semibold">
-                <Link href="/register">Create account</Link>
+                <Link href="/register">{t("Create account")}</Link>
               </Button>
             </div>
           )}
@@ -128,7 +132,7 @@ export function Navbar() {
             onClick={() => setOpen(true)}
             aria-expanded={open}
             aria-controls="mobile-nav"
-            aria-label="Open menu"
+            aria-label={t("Open menu")}
           >
             <Menu className="size-6" />
           </Button>
@@ -146,14 +150,16 @@ function MobileMenu({ open, onOpenChange, loginHref }: { open: boolean; onOpenCh
   const { user, role, isPending } = useCurrentUser();
   const { logout, pending: loggingOut } = useLogout();
   const close = () => onOpenChange(false);
+  const { t } = useT();
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent id="mobile-nav" side="top" className="h-dvh! gap-0 overflow-y-auto bg-white p-0 md:hidden">
-        <SheetTitle className="sr-only">Menu</SheetTitle>
+        <SheetTitle className="sr-only">{t("Menu")}</SheetTitle>
         <SheetDescription className="sr-only">Site navigation and account</SheetDescription>
-        <div className="flex h-16 items-center border-b border-line px-4 sm:px-6">
+        <div className="flex h-16 items-center justify-between gap-4 border-b border-line px-4 pr-14 sm:px-6 sm:pr-16">
           <Logo />
+          <LanguageSwitch />
         </div>
         <ul className="space-y-1 px-6 pt-8">
           {[...PUBLIC_NAV, ...(user ? [] : [{ href: "/register?as=operator", label: "Sell your harvest" }])].map((l) => {
@@ -166,7 +172,7 @@ function MobileMenu({ open, onOpenChange, loginHref }: { open: boolean; onOpenCh
                   aria-current={active ? "page" : undefined}
                   className="inline-block py-3 font-display text-3xl font-bold tracking-tight text-ink"
                 >
-                  <span className={cn("border-b-[3px] pb-1", active ? "border-turmeric-500" : "border-transparent")}>{l.label}</span>
+                  <span className={cn("border-b-[3px] pb-1", active ? "border-turmeric-500" : "border-transparent")}>{t(l.label)}</span>
                 </Link>
               </li>
             );
@@ -186,7 +192,7 @@ function MobileMenu({ open, onOpenChange, loginHref }: { open: boolean; onOpenCh
               </div>
               <Button asChild size="xl" className="w-full">
                 <Link href={roleHome(role)} onClick={close}>
-                  Dashboard
+                  {t("Dashboard")}
                 </Link>
               </Button>
               <Button
@@ -199,19 +205,19 @@ function MobileMenu({ open, onOpenChange, loginHref }: { open: boolean; onOpenCh
                   void logout();
                 }}
               >
-                {loggingOut ? "Logging out…" : "Log out"}
+                {loggingOut ? t("Logging out…") : t("Log out")}
               </Button>
             </div>
           ) : (
             <div className="space-y-3">
               <Button asChild size="xl" className="w-full">
                 <Link href="/register" onClick={close}>
-                  Create account
+                  {t("Create account")}
                 </Link>
               </Button>
               <Button asChild variant="outline-brand" size="xl" className="w-full">
                 <Link href={loginHref} onClick={close}>
-                  Login
+                  {t("Login")}
                 </Link>
               </Button>
             </div>

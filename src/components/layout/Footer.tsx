@@ -5,6 +5,7 @@ import { Logo } from "@/components/brand/Logo";
 import { FacebookIcon, InstagramIcon, XLogo, YoutubeIcon } from "@/components/brand/SocialIcons";
 import { categoryHref, CROP_CATEGORIES } from "@/constants/categories";
 import { SITE } from "@/constants/site";
+import { Place, T } from "@/i18n/t";
 
 const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
@@ -47,7 +48,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-16 pb-10 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.3fr]">
         <div className="max-w-sm">
           <Logo variant="white" />
-          <p className="mt-5 leading-relaxed">{SITE.tagline}</p>
+          <p className="mt-5 leading-relaxed"><T>{SITE.tagline}</T></p>
           <ul className="mt-6 flex gap-3" aria-label="KrishiHaat on social media">
             {SOCIALS.map(({ href, label, Icon }) => (
               <li key={label}>
@@ -70,7 +71,7 @@ export function Footer() {
             {col.links.map((l) => (
               <li key={l.label}>
                 <Link href={l.href} className="hover:text-white">
-                  {l.label}
+                  <T>{l.label}</T>
                 </Link>
               </li>
             ))}
@@ -81,7 +82,7 @@ export function Footer() {
           {CROP_CATEGORIES.map((c) => (
             <li key={c}>
               <Link href={categoryHref(c)} className="hover:text-white">
-                {c}
+                <Place>{c}</Place>
               </Link>
             </li>
           ))}
@@ -105,12 +106,12 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex flex-col gap-3 border-t border-white/15 py-6 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © <CopyrightYear /> KrishiHaat. All rights reserved.
+            © <CopyrightYear /> <T>KrishiHaat. All rights reserved.</T>
           </p>
           <p className="flex gap-4">
-            <Link href="/about" className="hover:text-white">Privacy</Link>
-            <Link href="/about" className="hover:text-white">Terms</Link>
-            <Link href="/about" className="hover:text-white">Refund policy</Link>
+            <Link href="/about" className="hover:text-white"><T>Privacy</T></Link>
+            <Link href="/about" className="hover:text-white"><T>Terms</T></Link>
+            <Link href="/about" className="hover:text-white"><T>Refund policy</T></Link>
           </p>
         </div>
       </div>
@@ -121,7 +122,7 @@ export function Footer() {
 function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <h2 className="font-sans text-base font-semibold tracking-normal text-white">{title}</h2>
+      <h2 className="font-sans text-base font-semibold tracking-normal text-white"><T>{title}</T></h2>
       <ul className="mt-4 space-y-3">{children}</ul>
     </div>
   );

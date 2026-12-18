@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ApiError } from "@/lib/api/errors";
+import { LangSync } from "@/i18n/t";
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
@@ -27,6 +28,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <MotionConfig reducedMotion="user">
         <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
       </MotionConfig>
+      <LangSync />
       <Toaster theme="light" position="top-center" richColors closeButton />
     </QueryClientProvider>
   );

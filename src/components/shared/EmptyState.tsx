@@ -14,7 +14,7 @@ export function EmptyState({
   className,
   compact = false,
 }: {
-  title: string;
+  title: ReactNode;
   description?: ReactNode;
   pose?: MoynaPose;
   actions?: ReactNode;
