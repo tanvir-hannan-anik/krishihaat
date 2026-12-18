@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><title>KrishiHaat</title><g fill="#18251D">
+  <path d="M12 30 C12 3.5 52 3.5 52 30" fill="none" stroke="#18251D" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M31 30 C22 29.2 16.5 22.5 17 12 C26.5 12.5 31 19 31 30 Z"/>
+  <path d="M33 30 C42 29.2 47.5 22.5 47 12 C37.5 12.5 33 19 33 30 Z"/>
+  <rect x="6" y="28.5" width="52" height="7" rx="3.5"/>
+  <path d="M9.6 37.5 H54.4 L53.0 42.6 H11.0 Z"/>
+  <path d="M11.6 45.4 H52.4 L50.6 51 Q49.6 55.5 45 55.5 H19 Q14.4 55.5 13.4 51 Z"/>
+</g></svg>

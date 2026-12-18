@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><title>KrishiHaat</title><rect width="512" height="512" rx="112.64" fill="#1C5034"/><g transform="translate(76.80000000000001,81.92000000000002) scale(5.6)"><g>
+  <path d="M12 30 C12 3.5 52 3.5 52 30" fill="none" stroke="#FBC84A" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M31 30 C22 29.2 16.5 22.5 17 12 C26.5 12.5 31 19 31 30 Z" fill="#ABD4B8"/>
+  <path d="M33 30 C42 29.2 47.5 22.5 47 12 C37.5 12.5 33 19 33 30 Z" fill="#EEF6F0"/>
+  <path d="M31 30 C27 23 23 17 17.5 12.5" fill="none" stroke="none" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M33 30 C37 23 41 17 46.5 12.5" fill="none" stroke="none" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M9 33 H55 L50.6 51 Q49.6 55.5 45 55.5 H19 Q14.4 55.5 13.4 51 Z" fill="#F6B323"/>
+  <rect x="6" y="28.5" width="52" height="7" rx="3.5" fill="#FBC84A"/>
+  <path d="M12.2 44 H51.8" stroke="#C97B0A" stroke-width="2.6" stroke-linecap="round"/>
+</g></g></svg>

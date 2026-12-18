@@ -1,0 +1,175 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* ───────────────────────── KrishiHaat v2 "lal khata" tokens (from KrishiHaat-UI-v2/Theme) ───────────────────────── */
+@theme {
+  --color-paddy-950: #0e2418;
+  --color-paddy-900: #133222;
+  --color-paddy-800: #1a4530;
+  --color-paddy-700: #20583c;
+  --color-paddy-600: #2a6f4b;
+  --color-paddy-500: #3c8a60;
+  --color-paddy-300: #8dbe9f;
+  --color-paddy-200: #bfdcc9;
+  --color-paddy-100: #ddede2;
+  --color-paddy-50: #eef6f0;
+  --color-turmeric-700: #9a6a06;
+  --color-turmeric-600: #c98a0b;
+  --color-turmeric-500: #e3a21a;
+  --color-turmeric-300: #f3cb6a;
+  --color-turmeric-100: #fbebc2;
+  --color-turmeric-50: #fdf6e3;
+  --color-khata-800: #6e1813;
+  --color-khata-700: #8e1f1a;
+  --color-khata-600: #b32a22;
+  --color-khata-300: #e08a82;
+  --color-khata-100: #f6d9d5;
+  --color-khata-50: #fbeeec;
+  --color-river-700: #1e4f78;
+  --color-river-500: #3474aa;
+  --color-river-100: #d4e4f2;
+  --color-river-50: #eaf2f9;
+  --color-plum-700: #5b3a86;
+  --color-plum-500: #7e56b4;
+  --color-plum-50: #f2ecf9;
+  --color-ink: #15241b;
+  --color-line: #dce1d8;
+  --color-page: #f3f4ef;
+  --color-sunk: #e9ece4;
+
+  --font-display: var(--font-anek), "Anek Bangla", sans-serif;
+  --shadow-lift: 0 12px 36px rgba(14, 36, 24, 0.18);
+}
+
+/* shadcn semantic variables → kit tokens, so every shadcn component is on-brand. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-hind), "Hind Siliguri", sans-serif;
+  --font-heading: var(--font-display);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+:root {
+  --background: #f3f4ef; /* page */
+  --foreground: #15241b; /* ink */
+  --card: #ffffff;
+  --card-foreground: #15241b;
+  --popover: #ffffff;
+  --popover-foreground: #15241b;
+  --primary: #1a4530; /* paddy-800: main buttons */
+  --primary-foreground: #ffffff;
+  --secondary: #e9ece4; /* sunk */
+  --secondary-foreground: #15241b;
+  --muted: #e9ece4;
+  --muted-foreground: #58665c;
+  --accent: #eef6f0; /* paddy-50 */
+  --accent-foreground: #20583c;
+  --destructive: #b32a22; /* khata-600 */
+  --border: #dce1d8; /* line */
+  --input: #dce1d8;
+  --ring: #2a6f4b; /* paddy-600 */
+  --chart-1: #20583c;
+  --chart-2: #e3a21a;
+  --chart-3: #3474aa;
+  --chart-4: #b32a22;
+  --chart-5: #7e56b4;
+  --radius: 0.5rem; /* 8px: buttons, inputs, cards */
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* ───────────────────────── Brand primitives ───────────────────────── */
+@layer components {
+  /* Lal khata ledger paper: order panel, receipts */
+  .khata {
+    background: #fff repeating-linear-gradient(#fff 0 31px, #e6edf2 31px 32px);
+    border: 1px solid var(--color-line);
+    border-top: 6px solid var(--color-khata-600);
+    border-radius: 6px;
+    position: relative;
+    padding-left: 64px;
+  }
+  .khata::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 44px;
+    width: 4px;
+    border-left: 1px solid var(--color-khata-300);
+    border-right: 1px solid var(--color-khata-300);
+  }
+  /* Rubber stamp: SOLD OUT, PAID, REFUND PENDING */
+  .stamp {
+    display: inline-block;
+    padding: 4px 12px;
+    border: 3px double currentColor;
+    border-radius: 4px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    transform: rotate(-8deg);
+  }
+  /* Kilo tally: N spans, `.on` = available */
+  .kg-tally {
+    display: grid;
+    grid-auto-flow: column;
+    gap: 3px;
+  }
+  .kg-tally span {
+    height: 8px;
+    border-radius: 2px;
+    background: var(--color-sunk);
+  }
+  .kg-tally span.on {
+    background: var(--color-turmeric-500);
+  }
+}
