@@ -3,7 +3,7 @@ import { Reveal } from "@/components/shared/Reveal";
 
 const STEPS = [
   { title: "Reserve your kilos", text: "Pick a batch and enter how many kg you want. Each farm sets a minimum." },
-  { title: "Pay once, online", text: "Pay with bKash, Nagad, Rocket or a card through SSLCommerz. The kilos are yours." },
+  { title: "Pay once, online", text: "Pay securely online when you reserve. The kilos are yours." },
   { title: "The farm harvests", text: "On harvest day the group picks, grades and packs your order." },
   { title: "It comes to your door", text: "Track it in your dashboard from dispatched to delivered." },
 ];

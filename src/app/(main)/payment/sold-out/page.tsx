@@ -4,7 +4,7 @@ import { PaymentResult, ResultSkeleton } from "@/features/payments/components/Pa
 
 export const metadata: Metadata = { title: "Batch sold out", robots: { index: false } };
 
-/** SSLCommerz returns here via the server callback (?tranId=…). Logged-in buyers only (proxy.ts). */
+/** The payment gateway (Stripe or SSLCommerz) returns here via the server callback (?tranId=…). Logged-in buyers only (proxy.ts). */
 export default function Page() {
   return (
     <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-16 sm:px-6">

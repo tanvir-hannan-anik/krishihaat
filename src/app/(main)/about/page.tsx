@@ -35,7 +35,7 @@ const FAQ = [
   },
   {
     q: "Which payment methods work?",
-    a: "Everything SSLCommerz offers: bKash, Nagad, Rocket, and Visa, Mastercard or Amex cards. You pay once, when you reserve.",
+    a: "You pay once, online, when you reserve: by card on our secure payment page. The amount is always worked out by KrishiHaat, never by your browser.",
   },
   {
     q: "How are farmer groups checked?",

@@ -30,6 +30,7 @@
 | ADR-C26 | 2026-12-18 | Accepted | Images are pasted links (batch, crop, profile photo) with a live preview; no upload widget | D5 still open and no ImgBB key in the client; the server only accepts http(s) URLs |
 | ADR-C27 | 2026-12-18 | Accepted | Kit deviations: no *Save as draft* / *Write it with Moyna* (no draft state; AI writer is 501), no cancel *reason* field (status body is strict), transactions show buyer/operator emails (payment records hold emails) | Never fake a feature the API doesn't have |
 | ADR-C28 | 2026-12-18 | Accepted | Operator writes are gated in the UI by `isVerified` from `/users/me`; unverified operators see the waiting banner, locked figures and disabled actions, and `/operator/stats` is not called | Mirrors `requireVerifiedOperator`; avoids a 403 on load. The server stays the authority |
+| ADR-C29 | 2026-12-18 | Accepted | The client never assumes a payment gateway: the server chooses (Stripe Checkout or SSLCommerz, server ADR-052) and returns `gateway` + `gatewayUrl`; copy before the order is placed is gateway-neutral, copy after it names the returned / stored gateway (`GATEWAY_LABEL`) | Switching gateways is a server env change with no client release; buyers are never told the wrong payment provider |
 
 ## Open decisions
 - **D5** Image upload path (client → ImgBB vs a server proxy).

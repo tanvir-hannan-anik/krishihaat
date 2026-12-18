@@ -67,17 +67,31 @@ export type Order = {
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   tranId: string;
+  /** The gateway the order is paid through. Orders from before Stripe have none: SSLCommerz. */
+  gateway?: PaymentGateway;
   createdAt: string;
 };
 
+/** The server picks the gateway for new orders (its PAYMENT_PROVIDER); the client only names it. */
+export type PaymentGateway = "sslcommerz" | "stripe";
+export const GATEWAY_LABEL: Record<PaymentGateway, string> = { sslcommerz: "SSLCommerz", stripe: "Stripe" };
+
 /** POST /orders → 201 */
-export type CreateOrderResult = { orderId: string; tranId: string; totalAmount: number; gatewayUrl: string; order: Order };
+export type CreateOrderResult = {
+  orderId: string;
+  tranId: string;
+  totalAmount: number;
+  gateway?: PaymentGateway;
+  gatewayUrl: string;
+  order: Order;
+};
 
 export type Payment = {
   _id: string;
   orderId: string;
   batchId: string;
   tranId: string;
+  gateway?: PaymentGateway;
   valId?: string | null;
   amount: number;
   currency: "BDT";

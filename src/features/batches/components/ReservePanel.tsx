@@ -21,13 +21,13 @@ import { ApiError } from "@/lib/api/errors";
 import { formatBDT, formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { SessionUser } from "@/types/auth";
-import type { Batch } from "@/types/domain";
+import { GATEWAY_LABEL, type Batch } from "@/types/domain";
 
 /**
  * "Reserve your kilos" (P6, P7, P8), every case from kit 03b:
  *   batch not open → Not taking orders · sold out → Sold out · harvest day reached → Pre-orders closed
  *   logged out → Log in to reserve (returns here) · operator / admin → disabled, buyers only
- *   buyer → order form with a live, display-only summary → POST /orders → SSLCommerz.
+ *   buyer → order form with a live, display-only summary → POST /orders → the gateway page the server opened.
  * The server re-checks every rule and computes the real total.
  */
 export function ReservePanel({ batch }: { batch: Batch }) {
@@ -94,6 +94,7 @@ function OrderForm({ batch, user }: { batch: Batch; user: SessionUser }) {
   const router = useRouter();
   const createOrder = useCreateOrder();
   const [redirecting, setRedirecting] = useState(false);
+  const [gatewayName, setGatewayName] = useState("the payment page");
   const min = batch.minOrderKg;
   const max = batch.availableKg;
 
@@ -152,7 +153,8 @@ function OrderForm({ batch, user }: { batch: Batch; user: SessionUser }) {
       {
         onSuccess: (res) => {
           setRedirecting(true);
-          toast.success("Order created. Taking you to SSLCommerz to pay…");
+          setGatewayName(GATEWAY_LABEL[res.gateway ?? "sslcommerz"]);
+          toast.success(`Order created. Taking you to ${GATEWAY_LABEL[res.gateway ?? "sslcommerz"]} to pay…`);
           window.location.assign(res.gatewayUrl);
         },
         onError: (err) => {
@@ -275,10 +277,10 @@ function OrderForm({ batch, user }: { batch: Batch; user: SessionUser }) {
       </dl>
 
       <Button type="submit" variant="reserve" size="xl" className="w-full" disabled={busy} aria-busy={busy}>
-        {redirecting ? "Opening SSLCommerz…" : createOrder.isPending ? "Creating your order…" : total !== null ? `Pay ${formatBDT(total)} and reserve` : "Pay and reserve"}
+        {redirecting ? `Opening ${gatewayName}…` : createOrder.isPending ? "Creating your order…" : total !== null ? `Pay ${formatBDT(total)} and reserve` : "Pay and reserve"}
       </Button>
       <p className="text-sm text-muted-foreground">
-        You&apos;ll pay on SSLCommerz with bKash, Nagad, Rocket or a card. The final amount is confirmed by KrishiHaat before you pay.
+        You&apos;ll pay on a secure payment page. The final amount is set by KrishiHaat, not your browser, before you pay.
       </p>
     </form>
   );

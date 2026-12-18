@@ -1,6 +1,6 @@
 /**
  * Public configuration (inlined at build time). The client holds NO secrets:
- * BetterAuth, Google, SSLCommerz and Gemini secrets live only on the Express server.
+ * BetterAuth, Google, Stripe, SSLCommerz and Gemini secrets live only on the Express server.
  */
 const trim = (v: string | undefined, fallback: string) => (v && v.trim() ? v.trim() : fallback).replace(/\/+$/, "");
 

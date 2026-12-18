@@ -59,7 +59,7 @@ export function AdminTransactions() {
           <FilterChips chips={chips} label="Filter transactions by status" />
           {rows.length === 0 ? (
             <section className="rounded-lg border border-line bg-white">
-              <EmptyState compact pose="sleep" title="No transactions here" description="Payment attempts appear here as buyers pay through SSLCommerz." />
+              <EmptyState compact pose="sleep" title="No transactions here" description="Payment attempts appear here as buyers pay online." />
             </section>
           ) : (
             <DataTable

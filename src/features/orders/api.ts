@@ -27,7 +27,7 @@ export type CreateOrderBody = {
   deliveryDistrict?: string;
 };
 
-/** POST /orders → pending order + SSLCommerz gateway URL (P8). */
+/** POST /orders → pending order + the gateway URL (Stripe Checkout or SSLCommerz, the server decides) (P8). */
 export function useCreateOrder() {
   return useMutation({
     mutationFn: async (body: CreateOrderBody) => (await apiPost<CreateOrderResult, CreateOrderBody>("/orders", body)).data,
@@ -43,7 +43,7 @@ export function useOrderByTran(tranId: string | null) {
   });
 }
 
-/** Re-checks an unpaid order with SSLCommerz (missed or unverifiable callback). */
+/** Re-checks an unpaid order with its payment gateway (missed or unverifiable callback). */
 export function useVerifyPayment(tranId: string) {
   const qc = useQueryClient();
   return useMutation({

@@ -15,7 +15,7 @@ import { useOrderByTran, useVerifyPayment } from "@/features/orders/api";
 import { useMyPayments } from "@/features/payments/api";
 import { ApiError } from "@/lib/api/errors";
 import { formatBDT, formatDate, formatKg } from "@/lib/format";
-import type { Order } from "@/types/domain";
+import { GATEWAY_LABEL, type Order } from "@/types/domain";
 
 /** Which page the gateway callback sent the buyer to (server PAYMENTS.md). */
 export type PaymentPage = "success" | "sold-out" | "fail" | "cancel" | "pending";
@@ -36,7 +36,7 @@ export function PaymentResult({ page }: { page: PaymentPage }) {
       <EmptyState
         pose="think"
         title="No order to show"
-        description="This page opens after a payment on SSLCommerz. Your orders are always in your dashboard."
+        description="This page opens after a payment. Your orders are always in your dashboard."
         actions={<Primary href={MY_ORDERS}>Go to My Orders</Primary>}
       />
     );
@@ -165,8 +165,8 @@ function Failed({ order, cancelled }: { order: Order; cancelled: boolean }) {
       title={cancelled ? "You cancelled the payment" : "The payment didn't go through"}
       text={
         cancelled
-          ? "You left SSLCommerz before paying. Nothing was charged and no kilos were reserved."
-          : "Your wallet or bank declined it. Nothing was charged and no kilos were reserved."
+          ? `You left ${GATEWAY_LABEL[order.gateway ?? "sslcommerz"]} before paying. Nothing was charged and no kilos were reserved.`
+          : "Your card, wallet or bank declined it, or the payment page timed out. Nothing was charged and no kilos were reserved."
       }
       stamp={<Stamp tone={cancelled ? "muted" : "khata"} className="text-2xl">{cancelled ? "Cancelled" : "Failed"}</Stamp>}
       order={order}
@@ -186,7 +186,7 @@ function Pending({ order }: { order: Order }) {
     <Outcome
       pose="think"
       title="We're still confirming your payment"
-      text="SSLCommerz hasn't confirmed it yet. If money left your account, it will show here once they do."
+      text={`${GATEWAY_LABEL[order.gateway ?? "sslcommerz"]} hasn't confirmed it yet. If money left your account, it will show here once they do.`}
       stamp={<Stamp tone="turmeric" className="text-2xl">Pending</Stamp>}
       order={order}
       actions={
