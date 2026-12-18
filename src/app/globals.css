@@ -109,9 +109,20 @@
   }
   html {
     @apply font-sans;
+    /* Owner request: no visible page scrollbar. The page still scrolls (wheel, touch, keys). */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
   }
   body {
     @apply bg-background text-foreground antialiased;
+    /* Nothing may push the page sideways (no horizontal scrollbar either). */
+    overflow-x: clip;
   }
   h1,
   h2,
@@ -178,6 +189,26 @@
   .kg-tally-sold span.on {
     background: var(--color-paddy-600);
   }
+}
+
+/* Scroll areas inside panels (Moyna chat, chat list): a thin themed bar instead of the browser's. */
+.kh-thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-paddy-200) transparent;
+}
+.kh-thin-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.kh-thin-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-paddy-200);
+  border-radius: 999px;
+}
+/* Horizontal chip rows: scroll by swipe, no bar. */
+.kh-no-scrollbar {
+  scrollbar-width: none;
+}
+.kh-no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Loading bar used by <MoynaLoader> (kit "Loading" screen). */
