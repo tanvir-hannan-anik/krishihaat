@@ -6,8 +6,17 @@ import type { CreateOrderResult, Order } from "@/types/domain";
 
 export const orderKeys = {
   all: ["orders"] as const,
+  my: ["orders", "my"] as const,
   byTran: (tranId: string) => ["orders", "by-tran", tranId] as const,
 };
+
+/**
+ * GET /orders/my: the buyer's complete order list (the API does not paginate it), newest first.
+ * Overview figures and filter counts are derived from this full list, so they are exact.
+ */
+export function useMyOrders() {
+  return useQuery({ queryKey: orderKeys.my, queryFn: async () => (await apiGet<Order[]>("/orders/my")).data });
+}
 
 /** Only these fields may be sent: the server computes price, total, buyer identity and status. */
 export type CreateOrderBody = {
