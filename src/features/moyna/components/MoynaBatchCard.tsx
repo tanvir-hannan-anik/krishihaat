@@ -7,7 +7,7 @@ import { N, T } from "@/i18n/t";
 
 /**
  * A batch Moyna recommends (kit 05 / M4): photo, farm, harvest day, kilos left, price, link to the batch.
- * `compact` (the 400px floating panel, kit M4): price and "Open" move under the text so the title keeps its room.
+ * `compact` (the 400px floating panel, kit M4): price and "View" move under the text so the title keeps its room.
  */
 export function MoynaBatchCard({ batch, compact, onOpen }: { batch: MoynaBatch; compact?: boolean; onOpen?: () => void }) {
   const price = (
@@ -33,7 +33,7 @@ export function MoynaBatchCard({ batch, compact, onOpen }: { batch: MoynaBatch; 
         {compact ? (
           <div className="mt-1 flex items-center justify-between gap-2">
             {price}
-            <span className="text-sm font-semibold text-paddy-700 group-hover:underline"><T>Open</T></span>
+            <span className="text-sm font-semibold text-paddy-700 group-hover:underline"><T>View</T></span>
           </div>
         ) : (
           <p className="mt-0.5 text-sm text-paddy-700">

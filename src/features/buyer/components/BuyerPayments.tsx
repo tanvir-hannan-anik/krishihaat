@@ -11,8 +11,9 @@ import { Button } from "@/components/ui/button";
 import { DASHBOARD_EYEBROW } from "@/constants/nav";
 import { useMyOrders } from "@/features/orders/api";
 import { useMyPayments } from "@/features/payments/api";
-import { formatBDT, formatDate } from "@/lib/format";
+import { formatBDT } from "@/lib/format";
 import type { Order, Payment } from "@/types/domain";
+import { useT } from "@/i18n/t";
 
 /**
  * /dashboard/user/payments (U3): every payment attempt (VALID / FAILED / CANCELLED). A VALID payment
@@ -47,18 +48,19 @@ function History({ payments, orders }: { payments: Payment[]; orders: Order[] })
   const valid = payments.filter((p) => p.status === "VALID" && !refundOf(p));
   const refunds = payments.filter(refundOf);
   const notCharged = payments.filter((p) => p.status !== "VALID").length;
+  const { t, n, date } = useT();
 
   return (
     <>
       <StatStrip
         className="lg:grid-cols-3"
         stats={[
-          { label: "Paid", value: formatBDT(valid.reduce((n, p) => n + p.amount, 0)), hint: `${valid.length} ${valid.length === 1 ? "payment" : "payments"}`, tone: "good" },
+          { label: "Paid", value: formatBDT(valid.reduce((n, p) => n + p.amount, 0)), hint: t(valid.length === 1 ? "{n} payment" : "{n} payments", { n: valid.length }), tone: "good" },
           { label: "Not charged", value: notCharged, hint: "Failed or cancelled" },
           {
             label: "Refund pending",
             value: formatBDT(refunds.reduce((n, p) => n + p.amount, 0)),
-            hint: refunds.length ? `${refunds.length} cancelled ${refunds.length === 1 ? "batch" : "batches"}` : "Nothing to refund",
+            hint: refunds.length ? t(refunds.length === 1 ? "{n} cancelled batch" : "{n} cancelled batches", { n: refunds.length }) : "Nothing to refund",
           },
         ]}
       />
@@ -71,7 +73,7 @@ function History({ payments, orders }: { payments: Payment[]; orders: Order[] })
             description="Each payment you make for a pre-order is recorded here with its transaction ID."
             actions={
               <Button asChild size="lg">
-                <Link href="/batches">Browse harvests</Link>
+                <Link href="/batches">{t("Browse harvests")}</Link>
               </Button>
             }
           />
@@ -83,11 +85,11 @@ function History({ payments, orders }: { payments: Payment[]; orders: Order[] })
           rowKey={(p) => p._id}
           columns={[
             { key: "batch", header: "Batch", cell: (p) => <span className="font-semibold">{byId.get(p.orderId)?.batchTitle ?? p.cropName}</span> },
-            { key: "amount", header: "Amount", align: "right", cell: (p) => formatBDT(p.amount) },
+            { key: "amount", header: "Amount", align: "right", cell: (p) => n(formatBDT(p.amount)) },
             { key: "tran", header: "Transaction ID", cell: (p) => <span className="font-mono text-[13px] break-all">{p.tranId}</span> },
-            { key: "method", header: "Method", cell: (p) => p.cardType || "None" },
+            { key: "method", header: "Method", cell: (p) => p.cardType || t("None") },
             { key: "status", header: "Status", cell: (p) => <StatusBadge status={refundOf(p) ? "refund_pending" : p.status} /> },
-            { key: "date", header: "Date", cell: (p) => formatDate(p.createdAt) },
+            { key: "date", header: "Date", cell: (p) => date(p.createdAt) },
           ]}
         />
       )}

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/api/errors";
 import type { AdminUser } from "@/types/domain";
 import { useSetVerification } from "../api";
+import { useT } from "@/i18n/t";
 
 /**
  * Verify (one click, reversible) or Remove verification (confirm first: the operator immediately
@@ -13,6 +14,7 @@ import { useSetVerification } from "../api";
  */
 export function VerifyButton({ user, size = "lg" }: { user: AdminUser; size?: "lg" | "default" }) {
   const verify = useSetVerification();
+  const { t } = useT();
 
   if (!user.isVerified) {
     return (
@@ -24,13 +26,13 @@ export function VerifyButton({ user, size = "lg" }: { user: AdminUser; size?: "l
           verify.mutate(
             { id: user._id, isVerified: true },
             {
-              onSuccess: () => toast.success(`${user.name} is verified`, { description: "They can list batches now." }),
-              onError: (err) => toast.error(errorMessage(err)),
+              onSuccess: () => toast.success(t("{name} is verified", { name: user.name }), { description: t("They can list batches now.") }),
+              onError: (err) => toast.error(t(errorMessage(err))),
             },
           )
         }
       >
-        {verify.isPending ? "Verifying…" : size === "lg" ? "Verify operator" : "Verify"}
+        {verify.isPending ? t("Verifying…") : size === "lg" ? t("Verify operator") : t("Verify")}
       </Button>
     );
   }
@@ -39,19 +41,19 @@ export function VerifyButton({ user, size = "lg" }: { user: AdminUser; size?: "l
     <ConfirmDialog
       trigger={
         <Button variant="outline" size={size} className="border-khata-300 font-semibold text-khata-700 hover:bg-khata-50">
-          Remove verification
+          {t("Remove verification")}
         </Button>
       }
-      title={`Remove ${user.name}'s verification?`}
+      title={t("Remove {name}'s verification?", { name: user.name })}
       description="They keep their account and batches, but can't add, edit, cancel or dispatch batches until you verify them again."
       confirmLabel="Remove verification"
       pendingLabel="Removing…"
       onConfirm={async () => {
         try {
           await verify.mutateAsync({ id: user._id, isVerified: false });
-          toast.success(`${user.name} is no longer verified`);
+          toast.success(t("{name} is no longer verified", { name: user.name }));
         } catch (err) {
-          toast.error(errorMessage(err));
+          toast.error(t(errorMessage(err)));
           throw err;
         }
       }}

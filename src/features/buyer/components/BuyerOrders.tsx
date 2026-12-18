@@ -10,13 +10,15 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { DASHBOARD_EYEBROW } from "@/constants/nav";
 import { useMyOrders } from "@/features/orders/api";
-import { formatBDT, formatDate, formatKg } from "@/lib/format";
+import { formatBDT, formatKg } from "@/lib/format";
 import { ORDER_FILTERS } from "../stats";
 import { OrderBatchCell, OrderCard } from "./OrderBits";
+import { useT } from "@/i18n/t";
 
 /** /dashboard/user/orders (U2): every order with order + payment badges, filtered by status in the URL. */
 export function BuyerOrders() {
   const { data: orders, isPending, isError, error, refetch } = useMyOrders();
+  const { t, n, date } = useT();
   const chips = ORDER_FILTERS.map((f) => ({
     value: f.value,
     label: f.label,
@@ -42,14 +44,14 @@ export function BuyerOrders() {
             description="When you reserve kilos from a batch, the order and its payment show up here."
             actions={
               <Button asChild size="lg">
-                <Link href="/batches">Browse harvests</Link>
+                <Link href="/batches">{t("Browse harvests")}</Link>
               </Button>
             }
           />
         </section>
       ) : rows.length === 0 ? (
         <section className="rounded-lg border border-line bg-white">
-          <EmptyState compact title="Nothing here" description={`You have no ${status} orders.`} />
+          <EmptyState compact title="Nothing here" description={t("You have no orders with this status.")} />
         </section>
       ) : (
         <DataTable
@@ -57,13 +59,13 @@ export function BuyerOrders() {
           rows={rows}
           rowKey={(o) => o._id}
           card={(o) => <OrderCard order={o} />}
-          footer={`Showing ${rows.length} of ${orders.length} ${orders.length === 1 ? "order" : "orders"}`}
+          footer={t("Showing {a} of {b} orders", { a: rows.length, b: orders.length })}
           columns={[
             { key: "batch", header: "Batch", cell: (o) => <OrderBatchCell order={o} /> },
-            { key: "kg", header: "Kg", align: "right", cell: (o) => formatKg(o.quantityKg) },
-            { key: "total", header: "Total", align: "right", cell: (o) => formatBDT(o.totalAmount) },
-            { key: "harvest", header: "Harvest", cell: (o) => formatDate(o.harvestDate) },
-            { key: "placed", header: "Ordered", cell: (o) => formatDate(o.createdAt) },
+            { key: "kg", header: "Kg", align: "right", cell: (o) => n(formatKg(o.quantityKg)) },
+            { key: "total", header: "Total", align: "right", cell: (o) => n(formatBDT(o.totalAmount)) },
+            { key: "harvest", header: "Harvest", cell: (o) => date(o.harvestDate) },
+            { key: "placed", header: "Ordered", cell: (o) => date(o.createdAt) },
             { key: "order", header: "Order", cell: (o) => <StatusBadge status={o.status} /> },
             { key: "payment", header: "Payment", cell: (o) => <StatusBadge status={o.paymentStatus} /> },
           ]}

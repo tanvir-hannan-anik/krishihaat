@@ -3,6 +3,7 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Thumb } from "@/components/shared/Thumb";
 import { formatBDT, formatKg } from "@/lib/format";
 import type { Order } from "@/types/domain";
+import { N } from "@/i18n/t";
 
 /** Photo + batch title (links to the batch) + farm name: the first cell of every buyer order row. */
 export function OrderBatchCell({ order }: { order: Order }) {
@@ -26,7 +27,7 @@ export function OrderCard({ order, extra }: { order: Order; extra?: React.ReactN
       <OrderBatchCell order={order} />
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
         <p className="font-semibold text-ink tabular-nums">
-          {formatKg(order.quantityKg)}, {formatBDT(order.totalAmount)}
+          <N>{`${formatKg(order.quantityKg)}, ${formatBDT(order.totalAmount)}`}</N>
         </p>
         <div className="flex gap-1.5">
           <StatusBadge status={order.status} />

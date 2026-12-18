@@ -14,11 +14,12 @@ import { UserAvatar } from "@/components/shared/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/errors";
-import { formatBDT, formatDate, formatDateTime, formatKg } from "@/lib/format";
+import { formatBDT, formatDateTime, formatKg } from "@/lib/format";
 import type { BatchOrdersResult, OwnBatch } from "@/types/domain";
 import { useBatchOrders, useMyBatches } from "../api";
 import { useOperatorAccess } from "../useOperatorAccess";
 import { VerificationBanner } from "./VerificationBanner";
+import { T, useT } from "@/i18n/t";
 
 type Row = BatchOrdersResult["orders"][number];
 
@@ -67,7 +68,7 @@ export function BatchOrdersView() {
               description="It isn't one of your batches, or it was deleted."
               actions={
                 <Button asChild variant="outline-brand" size="lg">
-                  <Link href="/dashboard/operator/my-batches">Back to my batches</Link>
+                  <Link href="/dashboard/operator/my-batches"><T>Back to my batches</T></Link>
                 </Button>
               }
             />
@@ -84,6 +85,7 @@ export function BatchOrdersView() {
 
 function Content({ batch, data }: { batch?: OwnBatch; data: BatchOrdersResult }) {
   const { summary, orders } = data;
+  const { t, n, date, place } = useT();
   return (
     <>
       <section className="flex flex-col gap-5 rounded-lg border border-line bg-white p-4 sm:p-5 lg:flex-row lg:items-center">
@@ -93,7 +95,7 @@ function Content({ batch, data }: { batch?: OwnBatch; data: BatchOrdersResult })
             <div className="min-w-0">
               <h2 className="truncate font-display text-xl font-bold text-ink sm:text-2xl">{batch.title}</h2>
               <p className="text-sm text-muted-foreground">
-                Harvest {formatDate(batch.harvestDate)}, {formatBDT(batch.pricePerKg)} per kg, minimum {formatKg(batch.minOrderKg)}
+                {t("Harvest {date}, {price} per kg, minimum {kg}", { date: date(batch.harvestDate), price: n(formatBDT(batch.pricePerKg)), kg: n(formatKg(batch.minOrderKg)) })}
               </p>
               <StatusBadge status={summary.batchStatus} className="mt-1.5" />
             </div>
@@ -107,8 +109,8 @@ function Content({ batch, data }: { batch?: OwnBatch; data: BatchOrdersResult })
             ["Revenue", formatBDT(summary.revenue)],
           ].map(([label, value]) => (
             <div key={label} className="lg:px-5">
-              <dt className="text-sm text-muted-foreground">{label}</dt>
-              <dd className="mt-1 font-display text-2xl font-bold text-ink">{value}</dd>
+              <dt className="text-sm text-muted-foreground">{t(label!)}</dt>
+              <dd className="mt-1 font-display text-2xl font-bold text-ink">{n(value!)}</dd>
             </div>
           ))}
         </dl>
@@ -116,18 +118,18 @@ function Content({ batch, data }: { batch?: OwnBatch; data: BatchOrdersResult })
 
       {summary.refundPendingOrders > 0 && (
         <p role="status" className="rounded-lg bg-plum-50 p-4 text-sm text-plum-700">
-          {summary.refundPendingOrders} paid {summary.refundPendingOrders === 1 ? "order is" : "orders are"} waiting for a refund ({formatBDT(summary.refundPendingAmount)}). KrishiHaat handles refunds.
+          {t("{n} paid orders are waiting for a refund ({amount}). KrishiHaat handles refunds.", { n: summary.refundPendingOrders, amount: n(formatBDT(summary.refundPendingAmount)) })}
         </p>
       )}
 
       <section aria-labelledby="buyers-title" className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <h2 id="buyers-title" className="font-display text-xl font-bold text-ink">
-            Who reserved this batch
+            {t("Who reserved this batch")}
           </h2>
           {batch && orders.length > 0 && (
             <Button variant="ghost" onClick={() => downloadCsv(batch, orders)} className="font-semibold text-paddy-800">
-              <Download /> Download list
+              <Download /> {t("Download list")}
             </Button>
           )}
         </div>
@@ -161,12 +163,12 @@ function Content({ batch, data }: { batch?: OwnBatch; data: BatchOrdersResult })
                 header: "Deliver to",
                 cell: (o) => (
                   <span>
-                    {o.deliveryAddress}, {o.deliveryDistrict}
+                    {o.deliveryAddress}, {place(o.deliveryDistrict)}
                   </span>
                 ),
               },
-              { key: "kg", header: "Kg", align: "right", cell: (o) => formatKg(o.quantityKg) },
-              { key: "total", header: "Total", align: "right", cell: (o) => formatBDT(o.totalAmount) },
+              { key: "kg", header: "Kg", align: "right", cell: (o) => n(formatKg(o.quantityKg)) },
+              { key: "total", header: "Total", align: "right", cell: (o) => n(formatBDT(o.totalAmount)) },
               { key: "order", header: "Order", cell: (o) => <StatusBadge status={o.status} /> },
               { key: "payment", header: "Payment", cell: (o) => <StatusBadge status={o.paymentStatus} /> },
             ]}

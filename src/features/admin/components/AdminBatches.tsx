@@ -10,8 +10,9 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { DASHBOARD_EYEBROW } from "@/constants/nav";
 import { BatchCell, SoldCell } from "@/features/operator/components/MyBatches";
 import { BATCH_FILTERS } from "@/features/operator/status";
-import { formatBDT, formatDate } from "@/lib/format";
+import { formatBDT } from "@/lib/format";
 import { useAdminBatches } from "../api";
+import { useT } from "@/i18n/t";
 
 /** /dashboard/admin/batches (M4): every batch, read-only monitoring. Operators change their own batches. */
 export function AdminBatches() {
@@ -23,6 +24,7 @@ export function AdminBatches() {
   }));
   const status = useChipValue(chips);
   const rows = (batches ?? []).filter((b) => status === "all" || b.status === status);
+  const { t, n, date } = useT();
 
   return (
     <div className="space-y-6">
@@ -34,7 +36,7 @@ export function AdminBatches() {
         <ErrorState error={error} onRetry={() => void refetch()} />
       ) : rows.length === 0 ? (
         <section className="rounded-lg border border-line bg-white">
-          <EmptyState compact pose="sleep" title={batches.length ? `No ${status} batches` : "No batches yet"} description="Batches appear here as soon as operators list them." />
+          <EmptyState compact pose="sleep" title={batches.length ? t("No batches with this status") : t("No batches yet")} description="Batches appear here as soon as operators list them." />
         </section>
       ) : (
         <DataTable
@@ -49,7 +51,7 @@ export function AdminBatches() {
                 <StatusBadge status={b.status} />
               </div>
               <p className="text-sm text-muted-foreground">
-                {b.farmName} · harvest {formatDate(b.harvestDate)} · {formatBDT(b.pricePerKg)}/kg
+                {b.farmName} · {t("harvest")} {date(b.harvestDate)} · {n(`${formatBDT(b.pricePerKg)}/${t("kg")}`)}
               </p>
               <SoldCell batch={b} />
             </div>
@@ -74,8 +76,8 @@ export function AdminBatches() {
                 </div>
               ),
             },
-            { key: "harvest", header: "Harvest", cell: (b) => <span className="whitespace-nowrap">{formatDate(b.harvestDate)}</span> },
-            { key: "price", header: "Per kg", align: "right", cell: (b) => formatBDT(b.pricePerKg) },
+            { key: "harvest", header: "Harvest", cell: (b) => <span className="whitespace-nowrap">{date(b.harvestDate)}</span> },
+            { key: "price", header: "Per kg", align: "right", cell: (b) => n(formatBDT(b.pricePerKg)) },
             { key: "sold", header: "Sold", cell: (b) => <SoldCell batch={b} /> },
             { key: "status", header: "Status", cell: (b) => <StatusBadge status={b.status} /> },
           ]}

@@ -13,12 +13,13 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DASHBOARD_EYEBROW } from "@/constants/nav";
 import { useNow } from "@/hooks/useNow";
-import { daysUntil, formatBDT, formatDate, formatKg } from "@/lib/format";
+import { daysUntil, formatBDT, formatKg } from "@/lib/format";
 import type { OperatorStats, OwnBatch } from "@/types/domain";
 import { useMyBatches, useOperatorStats } from "../api";
 import { useOperatorAccess } from "../useOperatorAccess";
 import { StatusAction } from "./BatchActions";
 import { VerificationBanner } from "./VerificationBanner";
+import { useT } from "@/i18n/t";
 
 /**
  * /dashboard/operator (O1). Figures come from GET /operator/stats (server aggregations, verified
@@ -29,6 +30,7 @@ export function OperatorOverview() {
   const batches = useMyBatches();
   const stats = useOperatorStats(access.isVerified);
   const first = access.me?.name.split(" ")[0];
+  const { t } = useT();
 
   if (access.isError) return <ErrorState error={access.error} onRetry={() => void access.refetch()} />;
 
@@ -36,12 +38,12 @@ export function OperatorOverview() {
     <div className="space-y-6">
       <PageHeader
         eyebrow={DASHBOARD_EYEBROW.operator}
-        title={access.isVerified ? (access.me?.farmName ?? "Your farm group") : first ? `Welcome, ${first}` : "Welcome"}
+        title={access.isVerified ? (access.me?.farmName ?? t("Your farm group")) : first ? t("Welcome, {name}", { name: first }) : t("Welcome")}
         actions={
           access.isVerified && (
             <Button asChild size="lg">
               <Link href="/dashboard/operator/add-batch">
-                <Plus /> Add a batch
+                <Plus /> {t("Add a batch")}
               </Link>
             </Button>
           )
@@ -83,6 +85,7 @@ function Figures({
   loading: boolean;
   error: { error: unknown; refetch: () => unknown } | null;
 }) {
+  const { t, n } = useT();
   if (loading) return <StatStripSkeleton />;
   if (error) return <ErrorState compact error={error.error} onRetry={() => void error.refetch()} title="Your figures didn't load" />;
   const locked = !verified || !stats;
@@ -94,13 +97,13 @@ function Figures({
         { label: "Revenue", value: formatBDT(0), hint: "Paid orders only" },
       ]
     : [
-        { label: "Batches listed", value: stats.totalBatches, hint: `${stats.paidOrders} paid ${stats.paidOrders === 1 ? "order" : "orders"}` },
-        { label: "Open now", value: stats.openBatches, hint: `${stats.batchesByStatus.dispatched ?? 0} on the way` },
+        { label: "Batches listed", value: stats.totalBatches, hint: t(stats.paidOrders === 1 ? "{n} paid order" : "{n} paid orders", { n: stats.paidOrders }) },
+        { label: "Open now", value: stats.openBatches, hint: t("{n} on the way", { n: stats.batchesByStatus.dispatched ?? 0 }) },
         { label: "Kilos sold", value: formatKg(stats.totalKgSold), hint: "Paid orders", tone: "good" },
         {
           label: "Revenue",
           value: formatBDT(stats.totalRevenue),
-          hint: stats.refundPendingAmount > 0 ? `${formatBDT(stats.refundPendingAmount)} refund pending` : "Paid orders only",
+          hint: stats.refundPendingAmount > 0 ? t("{amount} refund pending", { amount: n(formatBDT(stats.refundPendingAmount)) }) : "Paid orders only",
           tone: stats.refundPendingAmount > 0 ? "warn" : "default",
         },
       ];
@@ -110,8 +113,9 @@ function Figures({
 function KilosChart({ batches, verified }: { batches: OwnBatch[]; verified: boolean }) {
   // Newest eight batches, shown oldest → newest so the chart reads left to right in time.
   const recent = batches.slice(0, 8).reverse();
+  const { t, n } = useT();
   return (
-    <Panel title="Kilos sold per batch" titleId="kilos-title" action={<span className="text-muted-foreground">Latest {recent.length || ""} batches</span>}>
+    <Panel title="Kilos sold per batch" titleId="kilos-title" action={<span className="text-muted-foreground">{t("Latest {n} batches", { n: recent.length })}</span>}>
       {recent.length === 0 ? (
         <EmptyState
           compact
@@ -121,12 +125,12 @@ function KilosChart({ batches, verified }: { batches: OwnBatch[]; verified: bool
             verified ? (
               <Button asChild size="lg">
                 <Link href="/dashboard/operator/add-batch">
-                  <Plus /> Add a batch
+                  <Plus /> {t("Add a batch")}
                 </Link>
               </Button>
             ) : (
               <Button size="lg" variant="secondary" disabled>
-                <Lock /> Add a batch
+                <Lock /> {t("Add a batch")}
               </Button>
             )
           }
@@ -136,7 +140,7 @@ function KilosChart({ batches, verified }: { batches: OwnBatch[]; verified: bool
           caption="Kilos sold for each of your latest batches"
           valueLabel="Kilos sold"
           format={formatKg}
-          data={recent.map((b) => ({ label: b.cropName, value: b.soldKg, hint: `${b.title} · ${formatKg(b.soldKg)} of ${formatKg(b.totalKg)}` }))}
+          data={recent.map((b) => ({ label: b.cropName, value: b.soldKg, hint: `${b.title} · ${n(t("{a} of {b}", { a: formatKg(b.soldKg), b: formatKg(b.totalKg) }))}` }))}
         />
       )}
     </Panel>
@@ -150,13 +154,14 @@ function NeedsYou({ batches, verified }: { batches: OwnBatch[]; verified: boolea
     .filter((b) => b.status === "dispatched" || (b.status === "open" && now > 0 && daysUntil(b.harvestDate, now) <= 7))
     .sort((a, b) => a.harvestDate.localeCompare(b.harvestDate))
     .slice(0, 4);
+  const { t, n, date } = useT();
 
   return (
     <Panel title="Needs you" titleId="needs-title">
       {!verified ? (
-        <p className="text-muted-foreground">Once you&apos;re verified you can list harvest batches, see who reserved them, and dispatch orders.</p>
+        <p className="text-muted-foreground">{t("Once you're verified you can list harvest batches, see who reserved them, and dispatch orders.")}</p>
       ) : due.length === 0 ? (
-        <p className="text-muted-foreground">Nothing needs you right now. Batches show up here a week before harvest day and after you dispatch them.</p>
+        <p className="text-muted-foreground">{t("Nothing needs you right now. Batches show up here a week before harvest day and after you dispatch them.")}</p>
       ) : (
         <ul className="divide-y divide-line">
           {due.map((b) => {
@@ -168,10 +173,10 @@ function NeedsYou({ batches, verified }: { batches: OwnBatch[]; verified: boolea
                   <p className="truncate font-semibold text-ink">{b.title}</p>
                   <p className="text-sm text-muted-foreground">
                     {b.status === "dispatched"
-                      ? `Dispatched · harvest ${formatDate(b.harvestDate)}`
+                      ? t("Dispatched · harvest {date}", { date: date(b.harvestDate) })
                       : days <= 0
-                        ? `Harvest day passed · ${formatKg(b.soldKg)} sold`
-                        : `Harvest in ${days} ${days === 1 ? "day" : "days"} · ${formatKg(b.soldKg)} sold`}
+                        ? t("Harvest day passed · {kg} sold", { kg: n(formatKg(b.soldKg)) })
+                        : t("Harvest in {n} days · {kg} sold", { n: days, kg: n(formatKg(b.soldKg)) })}
                   </p>
                   <div className="mt-2">
                     <StatusAction batch={b} to={b.status === "dispatched" ? "delivered" : "dispatched"} verified={verified} size="default" />

@@ -24,8 +24,8 @@ import { useMe, userKeys } from "@/features/user/api";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import type { MeProfile } from "@/types/auth";
+import { useT } from "@/i18n/t";
 
-const memberSince = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
 
 /** Client mirror of the server's update-user rules (auth.validation.ts). */
 const schema = z.object({
@@ -73,8 +73,10 @@ export function ProfileView() {
 }
 
 function ProfileCard({ me }: { me: MeProfile }) {
+  const { t, lang, place } = useT();
+  const memberSince = new Intl.DateTimeFormat(lang === "bn" ? "bn-BD" : "en-GB", { month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
   return (
-    <section aria-label="Your account" className="h-fit rounded-lg border border-line bg-white p-6 text-center">
+    <section aria-label={t("Your account")} className="h-fit rounded-lg border border-line bg-white p-6 text-center">
       <UserAvatar name={me.name} image={me.image} role={me.role} className="mx-auto size-28 text-3xl" />
       <h2 className="mt-4 font-display text-2xl font-bold text-ink">{me.name}</h2>
       <p className="text-sm break-all text-muted-foreground">{me.email}</p>
@@ -90,12 +92,12 @@ function ProfileCard({ me }: { me: MeProfile }) {
         )}
         {(me.address || me.district) && (
           <li className="flex items-center gap-2.5">
-            <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden /> {[me.address, me.district].filter(Boolean).join(", ")}
+            <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden /> {[me.address, me.district && place(me.district)].filter(Boolean).join(", ")}
           </li>
         )}
         {me.createdAt && (
           <li className="flex items-center gap-2.5">
-            <CalendarDays className="size-4 shrink-0 text-muted-foreground" aria-hidden /> Member since {memberSince.format(new Date(me.createdAt))}
+            <CalendarDays className="size-4 shrink-0 text-muted-foreground" aria-hidden /> {t("Member since {date}", { date: memberSince.format(new Date(me.createdAt)) })}
           </li>
         )}
       </ul>
@@ -106,6 +108,7 @@ function ProfileCard({ me }: { me: MeProfile }) {
 function ProfileForm({ me }: { me: MeProfile }) {
   const qc = useQueryClient();
   const operator = me.role === "operator";
+  const { t } = useT();
   const {
     register,
     control,
@@ -151,12 +154,12 @@ function ProfileForm({ me }: { me: MeProfile }) {
     }
     await qc.invalidateQueries({ queryKey: userKeys.me });
     reset(v);
-    toast.success("Profile saved.");
+    toast.success(t("Profile saved."));
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="rounded-lg border border-line bg-white p-5 sm:p-8">
-      <h2 className="font-display text-xl font-bold text-ink">Edit profile</h2>
+      <h2 className="font-display text-xl font-bold text-ink">{t("Edit profile")}</h2>
       <fieldset disabled={isSubmitting} className="mt-5 grid gap-4 sm:grid-cols-2">
         <FormField id="name" label="Full name" error={errors.name?.message}>
           <Input id="name" autoComplete="name" aria-invalid={Boolean(errors.name)} className={fieldInputClass} {...register("name")} />
@@ -167,8 +170,8 @@ function ProfileForm({ me }: { me: MeProfile }) {
             <Input id="phone" type="tel" autoComplete="tel" aria-invalid={Boolean(errors.phone)} className={cn(fieldInputClass, "pl-10")} {...register("phone")} />
           </div>
         </FormField>
-        <Locked id="email" label="Email" value={me.email} hint="Your login email can't be changed." />
-        <Locked id="role" label="Account type" value={ROLE_LABEL[me.role]} hint={operator ? (me.isVerified ? "Verified by KrishiHaat." : "Waiting for an admin to verify you.") : undefined} />
+        <Locked id="email" label="Email" value={me.email} hint={t("Your login email can't be changed.")} />
+        <Locked id="role" label="Account type" value={t(ROLE_LABEL[me.role])} hint={operator ? (me.isVerified ? t("Verified by KrishiHaat.") : t("Waiting for an admin to verify you.")) : undefined} />
         <FormField id="district" label="District" error={errors.district?.message}>
           <Controller
             control={control}
@@ -190,7 +193,7 @@ function ProfileForm({ me }: { me: MeProfile }) {
           <FormField id="address" label="Address" error={errors.address?.message}>
             <div className="relative">
               <Home className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              <Input id="address" autoComplete="street-address" placeholder="House, road, area" aria-invalid={Boolean(errors.address)} className={cn(fieldInputClass, "pl-10")} {...register("address")} />
+              <Input id="address" autoComplete="street-address" placeholder={t("House, road, area")} aria-invalid={Boolean(errors.address)} className={cn(fieldInputClass, "pl-10")} {...register("address")} />
             </div>
           </FormField>
         </div>
@@ -199,7 +202,7 @@ function ProfileForm({ me }: { me: MeProfile }) {
             id="image"
             label="Photo link"
             error={errors.image?.message}
-            hint={<p className="text-xs text-muted-foreground">A direct link to your photo (for example from ImgBB). Leave it empty to show your initials.</p>}
+            hint={<p className="text-xs text-muted-foreground">{t("A direct link to your photo (for example from ImgBB). Leave it empty to show your initials.")}</p>}
           >
             <div className="flex items-center gap-3">
               <UserAvatar name={name} image={/^https?:\/\//.test(image ?? "") ? image : null} role={me.role} className="size-12" />
@@ -213,10 +216,10 @@ function ProfileForm({ me }: { me: MeProfile }) {
       </fieldset>
       <div className="mt-6 flex justify-end gap-3">
         <Button type="button" variant="ghost" size="xl" disabled={!isDirty || isSubmitting} onClick={() => reset()}>
-          Undo changes
+          {t("Undo changes")}
         </Button>
         <Button type="submit" size="xl" disabled={isSubmitting} aria-busy={isSubmitting}>
-          {isSubmitting ? "Saving…" : "Save changes"}
+          {isSubmitting ? t("Saving…") : t("Save changes")}
         </Button>
       </div>
     </form>
@@ -228,7 +231,7 @@ function Locked({ id, label, value, hint }: { id: string; label: string; value: 
     <FormField id={id} label={label} hint={hint && <p className="text-xs text-muted-foreground">{hint}</p>}>
       <div className="relative">
         <Input id={id} value={value} readOnly aria-readonly className={cn(fieldInputClass, "truncate bg-sunk pr-9 text-ink/80")} />
-        <Lock className="absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" aria-label="Can't be changed" />
+        <Lock className="absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" aria-label="Can't be changed / পরিবর্তন করা যাবে না" />
       </div>
     </FormField>
   );

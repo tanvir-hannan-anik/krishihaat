@@ -9,10 +9,10 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { UserAvatar } from "@/components/shared/UserAvatar";
 import { DASHBOARD_EYEBROW } from "@/constants/nav";
 import { asRole } from "@/constants/routes";
-import { formatDate } from "@/lib/format";
 import type { AdminUser } from "@/types/domain";
 import { useAdminUsers } from "../api";
 import { VerifyButton } from "./VerifyButton";
+import { useT } from "@/i18n/t";
 
 const FILTERS: { value: string; label: string; match: (u: AdminUser) => boolean }[] = [
   { value: "all", label: "Everyone", match: () => true },
@@ -29,6 +29,7 @@ export function AdminUsers() {
   const value = useChipValue(chips);
   const filter = FILTERS.find((f) => f.value === value)!;
   const rows = (users ?? []).filter(filter.match);
+  const { t, date, place } = useT();
 
   return (
     <div className="space-y-6">
@@ -54,7 +55,7 @@ export function AdminUsers() {
                 <StatusBadge status={`role_${asRole(u.role)}`} />
               </div>
               <p className="text-sm text-muted-foreground">
-                {u.district || "No district"} · joined {formatDate(u.createdAt)}
+                {u.district ? place(u.district) : t("No district")} · {t("joined {date}", { date: date(u.createdAt) })}
               </p>
               {u.role === "operator" && (
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
@@ -67,10 +68,10 @@ export function AdminUsers() {
           columns={[
             { key: "person", header: "Person", cell: (u) => <Person user={u} /> },
             { key: "role", header: "Role", cell: (u) => <StatusBadge status={`role_${asRole(u.role)}`} /> },
-            { key: "district", header: "District", cell: (u) => u.district || <span className="text-muted-foreground">Not set</span> },
-            { key: "joined", header: "Joined", cell: (u) => <span className="whitespace-nowrap">{formatDate(u.createdAt)}</span> },
+            { key: "district", header: "District", cell: (u) => (u.district ? place(u.district) : <span className="text-muted-foreground">{t("Not set")}</span>) },
+            { key: "joined", header: "Joined", cell: (u) => <span className="whitespace-nowrap">{date(u.createdAt)}</span> },
             { key: "status", header: "Status", cell: (u) => (u.role === "operator" ? <StatusBadge status={u.isVerified ? "verified" : "unverified"} /> : <span className="text-muted-foreground">-</span>) },
-            { key: "action", header: <span className="sr-only">Actions</span>, align: "right", cell: (u) => (u.role === "operator" ? <VerifyButton user={u} /> : null) },
+            { key: "action", header: <span className="sr-only">{t("Actions")}</span>, align: "right", cell: (u) => (u.role === "operator" ? <VerifyButton user={u} /> : null) },
           ]}
         />
       )}

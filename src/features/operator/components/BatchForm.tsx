@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import type { MeProfile } from "@/types/auth";
 import type { Batch, BatchInput, OwnBatch } from "@/types/domain";
 import { useCreateBatch, useUpdateBatch } from "../api";
+import { useT } from "@/i18n/t";
 
 const whole = (label: string, min: number) =>
   z.number({ error: `Enter the ${label}.` }).int(`Use a whole number for the ${label}.`).min(min, min === 0 ? `The ${label} can't be negative.` : `The ${label} must be at least ${min}.`).max(1_000_000);
@@ -57,6 +58,7 @@ const toDay = (iso: string | number) => dhakaDay.format(new Date(iso));
  */
 export function BatchForm({ me, batch }: { me: MeProfile; batch?: OwnBatch }) {
   const router = useRouter();
+  const { t } = useT();
   const now = useNow();
   const crops = useActiveCrops();
   const create = useCreateBatch();
@@ -96,19 +98,19 @@ export function BatchForm({ me, batch }: { me: MeProfile; batch?: OwnBatch }) {
       if (batch) {
         const changed = Object.fromEntries(FIELDS.filter((f) => f !== "cropId" && dirtyFields[f]).map((f) => [f, v[f]])) as Partial<Omit<BatchInput, "cropId">>;
         if (Object.keys(changed).length === 0) {
-          toast.info("Nothing changed yet.");
+          toast.info(t("Nothing changed yet."));
           return;
         }
         await update.mutateAsync(changed);
-        toast.success("Batch updated.");
+        toast.success(t("Batch updated."));
       } else {
         await create.mutateAsync(v);
-        toast.success("Batch published. Buyers can reserve it now.");
+        toast.success(t("Batch published. Buyers can reserve it now."));
       }
       router.push("/dashboard/operator/my-batches");
     } catch (err) {
       const onField = applyFieldErrors(err, setError, FIELDS);
-      toast.error(onField ? "Please fix the highlighted fields." : errorMessage(err));
+      toast.error(onField ? t("Please fix the highlighted fields.") : t(errorMessage(err)));
     }
   };
 
@@ -118,7 +120,7 @@ export function BatchForm({ me, batch }: { me: MeProfile; batch?: OwnBatch }) {
     cropId: values.cropId ?? "",
     cropName: crop?.name ?? batch?.cropName ?? "Crop",
     category: crop?.category ?? batch?.category ?? "Fruit",
-    title: values.title || "Your batch title",
+    title: values.title || t("Your batch title"),
     description: values.description ?? "",
     image: values.image && /^https?:\/\//.test(values.image) ? values.image : "",
     district: values.district || "District",
@@ -138,7 +140,7 @@ export function BatchForm({ me, batch }: { me: MeProfile; batch?: OwnBatch }) {
   };
 
   const numberField = (name: "totalKg" | "pricePerKg" | "minOrderKg" | "deliveryCharge", label: string, hint?: string) => (
-    <FormField id={name} label={label} error={errors[name]?.message} hint={hint && <p className="text-xs text-muted-foreground">{hint}</p>}>
+    <FormField id={name} label={label} error={errors[name]?.message} hint={hint && <p className="text-xs text-muted-foreground">{t(hint)}</p>}>
       <Input id={name} type="number" inputMode="numeric" min={name === "deliveryCharge" ? 0 : 1} step={1} disabled={busy} aria-invalid={Boolean(errors[name])} className={fieldInputClass} {...register(name, { valueAsNumber: true })} />
     </FormField>
   );
@@ -147,10 +149,10 @@ export function BatchForm({ me, batch }: { me: MeProfile; batch?: OwnBatch }) {
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-8 rounded-lg border border-line bg-white p-5 sm:p-8" aria-busy={busy}>
         <fieldset className="space-y-4" disabled={busy}>
-          <legend className="font-display text-xl font-bold text-ink">What are you harvesting?</legend>
+          <legend className="font-display text-xl font-bold text-ink">{t("What are you harvesting?")}</legend>
           <div className="grid gap-4 sm:grid-cols-2">
             {editing ? (
-              <FormField id="cropId" label="Crop" hint={<p className="text-xs text-muted-foreground">The crop can&apos;t be changed after listing.</p>}>
+              <FormField id="cropId" label="Crop" hint={<p className="text-xs text-muted-foreground">{t("The crop can't be changed after listing.")}</p>}>
                 <div className="relative">
                   <Input id="cropId" value={batch!.cropName} readOnly aria-readonly className={cn(fieldInputClass, "bg-sunk pr-9")} />
                   <Lock className="absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -169,7 +171,7 @@ export function BatchForm({ me, batch }: { me: MeProfile; batch?: OwnBatch }) {
                         <SelectTrigger id="cropId" onBlur={field.onBlur} aria-invalid={Boolean(errors.cropId)} className={cn(fieldInputClass, "h-12! w-full")}>
                           <span className="flex min-w-0 items-center gap-2.5">
                             <Leaf className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                            <SelectValue placeholder={crops.isError ? "Crops didn't load" : "Choose a crop"} />
+                            <SelectValue placeholder={crops.isError ? t("Crops didn't load") : t("Choose a crop")} />
                           </span>
                         </SelectTrigger>
                         <SelectContent position="popper" className="max-h-72">
@@ -177,7 +179,7 @@ export function BatchForm({ me, batch }: { me: MeProfile; batch?: OwnBatch }) {
                             const list = crops.data?.filter((c) => c.category === cat) ?? [];
                             return list.length ? (
                               <SelectGroup key={cat}>
-                                <SelectLabel>{cat}</SelectLabel>
+                                <SelectLabel>{t(cat)}</SelectLabel>
                                 {list.map((c) => (
                                   <SelectItem key={c._id} value={c._id}>
                                     {c.name}
@@ -210,7 +212,7 @@ export function BatchForm({ me, batch }: { me: MeProfile; batch?: OwnBatch }) {
             <Textarea
               id="description"
               rows={5}
-              placeholder="How it is grown, picked and packed."
+              placeholder={t("How it is grown, picked and packed.")}
               aria-invalid={Boolean(errors.description)}
               className="min-h-32 rounded-lg border-line bg-white text-base text-ink focus-visible:border-paddy-600 focus-visible:ring-paddy-600/20 aria-invalid:border-khata-600"
               {...register("description")}
@@ -221,7 +223,7 @@ export function BatchForm({ me, batch }: { me: MeProfile; batch?: OwnBatch }) {
             id="image"
             label="Photo link"
             error={errors.image?.message}
-            hint={<p className="text-xs text-muted-foreground">Paste a direct link to a photo of the crop (for example from ImgBB).</p>}
+            hint={<p className="text-xs text-muted-foreground">{t("Paste a direct link to a photo of the crop (for example from ImgBB).")}</p>}
           >
             <div className="relative">
               <ImageIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -231,7 +233,7 @@ export function BatchForm({ me, batch }: { me: MeProfile; batch?: OwnBatch }) {
         </fieldset>
 
         <fieldset className="space-y-4" disabled={busy}>
-          <legend className="font-display text-xl font-bold text-ink">Kilos, price and dates</legend>
+          <legend className="font-display text-xl font-bold text-ink">{t("Kilos, price and dates")}</legend>
           <div className="grid gap-4 sm:grid-cols-3">
             <FormField id="harvestDate" label="Harvest date" error={errors.harvestDate?.message}>
               <div className="relative">
@@ -239,7 +241,7 @@ export function BatchForm({ me, batch }: { me: MeProfile; batch?: OwnBatch }) {
                 <Input id="harvestDate" type="date" min={tomorrow} aria-invalid={Boolean(errors.harvestDate)} className={cn(fieldInputClass, "pl-10")} {...register("harvestDate")} />
               </div>
             </FormField>
-            {numberField("totalKg", "Total kg", editing && batch!.soldKg > 0 ? `At least ${batch!.soldKg} (already sold)` : undefined)}
+            {numberField("totalKg", "Total kg", editing && batch!.soldKg > 0 ? t("At least {n} (already sold)", { n: batch!.soldKg }) : undefined)}
             {numberField("pricePerKg", "Price per kg (৳)")}
             {numberField("minOrderKg", "Minimum order (kg)")}
             {numberField("deliveryCharge", "Delivery charge (৳)", "Flat, once per order")}
@@ -248,21 +250,21 @@ export function BatchForm({ me, batch }: { me: MeProfile; batch?: OwnBatch }) {
 
         <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-6">
           <Button type="button" variant="ghost" size="xl" onClick={() => router.back()} disabled={busy}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button type="submit" size="xl" disabled={busy} aria-busy={busy}>
-            {busy ? "Saving…" : editing ? "Save changes" : "Publish batch"}
+            {busy ? t("Saving…") : editing ? t("Save changes") : t("Publish batch")}
           </Button>
         </div>
       </form>
 
-      <aside className="space-y-4 xl:sticky xl:top-24 xl:self-start" aria-label="Preview">
-        <p className="text-sm font-semibold text-muted-foreground">How buyers will see it</p>
+      <aside className="space-y-4 xl:sticky xl:top-24 xl:self-start" aria-label={t("Preview")}>
+        <p className="text-sm font-semibold text-muted-foreground">{t("How buyers will see it")}</p>
         <div inert className="pointer-events-none select-none">
           <BatchCard batch={preview} now={now} />
         </div>
         <div className="rounded-lg border border-line bg-white p-5 text-sm">
-          <p className="text-muted-foreground">Listed as</p>
+          <p className="text-muted-foreground">{t("Listed as")}</p>
           <p className="mt-1 font-semibold text-ink">
             {me.name}, {me.email}
           </p>

@@ -11,25 +11,28 @@ import { formatKg } from "@/lib/format";
 import type { BatchStatusTarget, OwnBatch } from "@/types/domain";
 import { useDeleteBatch, useSetBatchStatus } from "../api";
 import { STATUS_ACTION, statusToast } from "../status";
+import { useT } from "@/i18n/t";
 
 /** Icon button with a tooltip (the kit's eye / pencil / bin squares). */
 function IconAction({ label, href, onClick, disabled, danger }: { label: string; href?: string; onClick?: () => void; disabled?: boolean; danger?: boolean }) {
   const cls = danger ? "text-khata-700 hover:bg-khata-50" : "text-ink";
+  const { t } = useT();
+  const shown = t(label);
   const button = href && !disabled ? (
     <Button asChild variant="outline" size="icon-lg" className={cls}>
-      <Link href={href} aria-label={label}>
+      <Link href={href} aria-label={shown}>
         {iconFor(label)}
       </Link>
     </Button>
   ) : (
-    <Button variant="outline" size="icon-lg" className={cls} aria-label={label} onClick={onClick} disabled={disabled}>
+    <Button variant="outline" size="icon-lg" className={cls} aria-label={shown} onClick={onClick} disabled={disabled}>
       {iconFor(label)}
     </Button>
   );
   return (
     <Tooltip>
       <TooltipTrigger asChild>{disabled ? <span tabIndex={0}>{button}</span> : button}</TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
+      <TooltipContent>{shown}</TooltipContent>
     </Tooltip>
   );
 }
@@ -46,19 +49,20 @@ export function StatusAction({ batch, to, verified, size = "lg" }: { batch: OwnB
   const setStatus = useSetBatchStatus();
   const action = STATUS_ACTION[to];
   const danger = to === "cancelled";
+  const { t, n } = useT();
   const body =
     to === "cancelled" && batch.soldKg > 0
-      ? `Buyers have paid for ${formatKg(batch.soldKg)}. Their orders will be cancelled and marked refund pending. You can't undo this.`
-      : action.body;
+      ? t("Buyers have paid for {kg}. Their orders will be cancelled and marked refund pending. You can't undo this.", { kg: n(formatKg(batch.soldKg)) })
+      : t(action.body);
 
   return (
     <ConfirmDialog
       trigger={
         <Button variant={danger ? "outline" : "outline-brand"} size={size} disabled={!verified} className={danger ? "border-khata-300 font-semibold text-khata-700 hover:bg-khata-50" : undefined}>
-          {action.label}
+          {t(action.label)}
         </Button>
       }
-      title={action.title(batch.title)}
+      title={t(action.title, { title: batch.title })}
       description={body}
       tone={danger ? "danger" : "default"}
       confirmLabel={action.confirm}
@@ -67,7 +71,7 @@ export function StatusAction({ batch, to, verified, size = "lg" }: { batch: OwnB
       onConfirm={async () => {
         try {
           const result = await setStatus.mutateAsync({ id: batch._id, status: to });
-          toast.success(statusToast(result));
+          toast.success(statusToast(result, t));
         } catch (err) {
           toast.error(errorMessage(err));
           throw err;
@@ -85,31 +89,32 @@ export function StatusAction({ batch, to, verified, size = "lg" }: { batch: OwnB
 export function BatchActions({ batch, verified }: { batch: OwnBatch; verified: boolean }) {
   const del = useDeleteBatch();
   const open = batch.status === "open";
-  const locked = verified ? undefined : "After verification";
+  const { t } = useT();
+  const locked = verified ? undefined : t("After verification");
 
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">
       <IconAction label="View public page" href={`/batches/${batch._id}`} />
-      <IconAction label={verified ? "Buyers and orders" : `Buyers and orders (${locked})`} href={`/dashboard/operator/my-batches/${batch._id}/orders`} disabled={!verified} />
-      {open && <IconAction label={verified ? "Edit batch" : `Edit batch (${locked})`} href={`/dashboard/operator/my-batches/${batch._id}/edit`} disabled={!verified} />}
-      {open && batch.soldKg === 0 && !verified && <IconAction label={`Delete batch (${locked})`} danger disabled />}
+      <IconAction label={verified ? "Buyers and orders" : `${t("Buyers and orders")} (${locked})`} href={`/dashboard/operator/my-batches/${batch._id}/orders`} disabled={!verified} />
+      {open && <IconAction label={verified ? "Edit batch" : `${t("Edit batch")} (${locked})`} href={`/dashboard/operator/my-batches/${batch._id}/edit`} disabled={!verified} />}
+      {open && batch.soldKg === 0 && !verified && <IconAction label={`${t("Delete batch")} (${locked})`} danger disabled />}
       {open && batch.soldKg === 0 && verified && (
         <ConfirmDialog
           trigger={
-            <Button variant="outline" size="icon-lg" aria-label="Delete batch" title="Delete batch" className="text-khata-700 hover:bg-khata-50">
+            <Button variant="outline" size="icon-lg" aria-label={t("Delete batch")} title={t("Delete batch")} className="text-khata-700 hover:bg-khata-50">
               <Trash2 />
             </Button>
           }
-          title={`Delete “${batch.title}”?`}
+          title={t("Delete “{title}”?", { title: batch.title })}
           description="The listing is removed for good. Nobody has paid for it yet, so no buyer is affected."
           confirmLabel="Delete batch"
           pendingLabel="Deleting…"
           onConfirm={async () => {
             try {
               await del.mutateAsync(batch._id);
-              toast.success("Batch deleted.");
+              toast.success(t("Batch deleted."));
             } catch (err) {
-              toast.error(err instanceof ApiError && err.code === "BATCH_HAS_ORDERS" ? "Buyers have paid for this batch. Cancel it instead." : errorMessage(err));
+              toast.error(err instanceof ApiError && err.code === "BATCH_HAS_ORDERS" ? t("Buyers have paid for this batch. Cancel it instead.") : t(errorMessage(err)));
               throw err;
             }
           }}

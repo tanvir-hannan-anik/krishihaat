@@ -12,19 +12,20 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Thumb } from "@/components/shared/Thumb";
 import { Button } from "@/components/ui/button";
 import { DASHBOARD_EYEBROW } from "@/constants/nav";
-import { formatBDT, formatDate, formatKg } from "@/lib/format";
+import { formatBDT, formatKg } from "@/lib/format";
 import type { OwnBatch } from "@/types/domain";
 import { useMyBatches } from "../api";
 import { BATCH_FILTERS } from "../status";
 import { useOperatorAccess } from "../useOperatorAccess";
 import { BatchActions } from "./BatchActions";
 import { VerificationBanner } from "./VerificationBanner";
+import { T, useT } from "@/i18n/t";
 
 export function SoldCell({ batch }: { batch: Pick<OwnBatch, "soldKg" | "totalKg"> }) {
   return (
     <div className="min-w-36">
       <p className="text-[13px] text-ink tabular-nums">
-        {batch.soldKg.toLocaleString("en-IN")} of {formatKg(batch.totalKg)} sold
+        <T vars={{ a: batch.soldKg, b: formatKg(batch.totalKg) }}>{"{a} of {b} sold"}</T>
       </p>
       <KgTally tone="sold" available={batch.soldKg} total={batch.totalKg} blocks={10} className="mt-1.5 w-36" />
     </div>
@@ -55,6 +56,7 @@ export function MyBatches() {
   const status = useChipValue(chips);
   const rows = (batches ?? []).filter((b) => status === "all" || b.status === status);
   const verified = access.isVerified;
+  const { t, n, date } = useT();
 
   return (
     <div className="space-y-6">
@@ -65,7 +67,7 @@ export function MyBatches() {
           verified && (
             <Button asChild size="lg">
               <Link href="/dashboard/operator/add-batch">
-                <Plus /> Add a batch
+                <Plus /> {t("Add a batch")}
               </Link>
             </Button>
           )
@@ -88,7 +90,7 @@ export function MyBatches() {
               verified && (
                 <Button asChild size="lg">
                   <Link href="/dashboard/operator/add-batch">
-                    <Plus /> Add a batch
+                    <Plus /> {t("Add a batch")}
                   </Link>
                 </Button>
               )
@@ -97,14 +99,14 @@ export function MyBatches() {
         </section>
       ) : rows.length === 0 ? (
         <section className="rounded-lg border border-line bg-white">
-          <EmptyState compact title="Nothing here" description={`You have no ${status} batches.`} />
+          <EmptyState compact title="Nothing here" description={t("You have no batches with this status.")} />
         </section>
       ) : (
         <DataTable
           caption="Your batches"
           rows={rows}
           rowKey={(b) => b._id}
-          footer={`Showing ${rows.length} of ${batches.length} ${batches.length === 1 ? "batch" : "batches"}`}
+          footer={t("Showing {a} of {b} batches", { a: rows.length, b: batches.length })}
           card={(b) => (
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-3">
@@ -114,7 +116,7 @@ export function MyBatches() {
               <div className="flex flex-wrap items-end justify-between gap-3 text-sm">
                 <SoldCell batch={b} />
                 <p className="text-muted-foreground">
-                  {formatBDT(b.pricePerKg)}/kg · harvest {formatDate(b.harvestDate)}
+                  {n(`${formatBDT(b.pricePerKg)}/${t("kg")}`)} · {t("harvest")} {date(b.harvestDate)}
                 </p>
               </div>
               <div className="border-t border-line pt-3">
@@ -124,11 +126,11 @@ export function MyBatches() {
           )}
           columns={[
             { key: "batch", header: "Batch", cell: (b) => <BatchCell batch={b} />, className: "min-w-56" },
-            { key: "harvest", header: "Harvest", cell: (b) => <span className="whitespace-nowrap">{formatDate(b.harvestDate)}</span> },
+            { key: "harvest", header: "Harvest", cell: (b) => <span className="whitespace-nowrap">{date(b.harvestDate)}</span> },
             { key: "sold", header: "Sold", cell: (b) => <SoldCell batch={b} /> },
-            { key: "price", header: "Per kg", align: "right", cell: (b) => formatBDT(b.pricePerKg) },
+            { key: "price", header: "Per kg", align: "right", cell: (b) => n(formatBDT(b.pricePerKg)) },
             { key: "status", header: "Status", cell: (b) => <StatusBadge status={b.status} /> },
-            { key: "actions", header: <span className="sr-only">Actions</span>, cell: (b) => <BatchActions batch={b} verified={verified} /> },
+            { key: "actions", header: <span className="sr-only">{t("Actions")}</span>, cell: (b) => <BatchActions batch={b} verified={verified} /> },
           ]}
         />
       )}

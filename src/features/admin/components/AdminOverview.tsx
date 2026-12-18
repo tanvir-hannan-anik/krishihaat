@@ -14,9 +14,8 @@ import { formatBDT, formatKg } from "@/lib/format";
 import type { AdminStats } from "@/types/domain";
 import { useAdminStats, useAdminUsers } from "../api";
 import { VerifyButton } from "./VerifyButton";
+import { useT } from "@/i18n/t";
 
-const monthLabel = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
-const monthYear = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 const toMonth = (ym: string) => new Date(`${ym}-01T00:00:00Z`);
 
 /** /dashboard/admin (M1): every figure and both chart series come from GET /admin/stats. */
@@ -41,37 +40,41 @@ export function AdminOverview() {
 
 function Overview({ stats }: { stats: AdminStats }) {
   const months = stats.charts.ordersPerMonth;
+  const { t, n, lang } = useT();
+  const loc = lang === "bn" ? "bn-BD" : "en-GB";
+  const monthLabel = new Intl.DateTimeFormat(loc, { month: "short", timeZone: "UTC" });
+  const monthYear = new Intl.DateTimeFormat(loc, { month: "long", year: "numeric", timeZone: "UTC" });
   return (
     <>
       <StatStrip
         stats={[
-          { label: "Users", value: stats.totalUsers.toLocaleString("en-IN"), hint: `${stats.totalBuyers} ${stats.totalBuyers === 1 ? "buyer" : "buyers"} · ${stats.totalAdmins} ${stats.totalAdmins === 1 ? "admin" : "admins"}` },
+          { label: "Users", value: stats.totalUsers.toLocaleString("en-IN"), hint: t("{b} buyers · {a} admins", { b: stats.totalBuyers, a: stats.totalAdmins }) },
           {
             label: "Operators",
             value: stats.totalOperators.toLocaleString("en-IN"),
-            hint: stats.pendingOperators ? `${stats.pendingOperators} waiting to be verified` : "All verified",
+            hint: stats.pendingOperators ? t("{n} waiting to be verified", { n: stats.pendingOperators }) : "All verified",
             tone: stats.pendingOperators ? "warn" : "good",
           },
-          { label: "Batches", value: stats.totalBatches.toLocaleString("en-IN"), hint: `${stats.batchesByStatus.open ?? 0} open right now` },
+          { label: "Batches", value: stats.totalBatches.toLocaleString("en-IN"), hint: t("{n} open right now", { n: stats.batchesByStatus.open ?? 0 }) },
           {
             label: "Revenue",
             value: formatBDT(stats.totalRevenue),
-            hint: stats.refundPendingAmount ? `${formatBDT(stats.refundPendingAmount)} refund pending` : `${stats.paidOrders} paid orders`,
+            hint: stats.refundPendingAmount ? t("{amount} refund pending", { amount: n(formatBDT(stats.refundPendingAmount)) }) : t("{n} paid orders", { n: stats.paidOrders }),
             tone: stats.refundPendingAmount ? "warn" : "default",
           },
         ]}
       />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
-        <Panel title="Revenue by crop category" titleId="rev-title" action={<span className="text-muted-foreground">Paid orders</span>}>
+        <Panel title="Revenue by crop category" titleId="rev-title" action={<span className="text-muted-foreground">{t("Paid orders")}</span>}>
           <BarChart
             caption="Revenue by crop category"
             valueLabel="Revenue"
             format={formatBDT}
             data={stats.charts.revenueByCategory.map((c) => ({
-              label: c.category,
+              label: t(c.category),
               value: c.revenue,
-              hint: `${c.orders} ${c.orders === 1 ? "order" : "orders"} · ${formatKg(c.kgSold)}`,
+              hint: n(`${t("{n} orders", { n: c.orders })} · ${formatKg(c.kgSold)}`),
             }))}
           />
         </Panel>
@@ -84,7 +87,7 @@ function Overview({ stats }: { stats: AdminStats }) {
         action={
           months.length > 0 && (
             <span className="text-muted-foreground">
-              {monthYear.format(toMonth(months[0]!.month))} to {monthYear.format(toMonth(months[months.length - 1]!.month))}
+              {t("{from} to {to}", { from: monthYear.format(toMonth(months[0]!.month)), to: monthYear.format(toMonth(months[months.length - 1]!.month)) })}
             </span>
           )
         }
@@ -92,8 +95,8 @@ function Overview({ stats }: { stats: AdminStats }) {
         <AreaChart
           caption="Paid orders per month"
           valueLabel="Orders"
-          format={(n) => `${n.toLocaleString("en-IN")} ${n === 1 ? "order" : "orders"}`}
-          data={months.map((m) => ({ label: monthLabel.format(toMonth(m.month)), value: m.orders, hint: `${formatBDT(m.revenue)} · ${formatKg(m.kgSold)}` }))}
+          format={(v) => t("{n} orders", { n: v })}
+          data={months.map((m) => ({ label: monthLabel.format(toMonth(m.month)), value: m.orders, hint: n(`${formatBDT(m.revenue)} · ${formatKg(m.kgSold)}`) }))}
         />
       </Panel>
     </>
@@ -103,6 +106,7 @@ function Overview({ stats }: { stats: AdminStats }) {
 function WaitingOperators() {
   const { data: users, isPending, isError, error, refetch } = useAdminUsers();
   const waiting = (users ?? []).filter((u) => u.role === "operator" && !u.isVerified);
+  const { t } = useT();
   return (
     <Panel
       title="Waiting to be verified"
@@ -110,7 +114,7 @@ function WaitingOperators() {
       action={
         waiting.length > 4 && (
           <Link href="/dashboard/admin/users?status=waiting" className="font-semibold text-paddy-800 hover:underline">
-            See all {waiting.length}
+            {t("See all {n}", { n: waiting.length })}
           </Link>
         )
       }
@@ -120,7 +124,7 @@ function WaitingOperators() {
       ) : isError ? (
         <ErrorState compact error={error} onRetry={() => void refetch()} />
       ) : waiting.length === 0 ? (
-        <p className="text-muted-foreground">No operator is waiting. New farm groups appear here when they sign up.</p>
+        <p className="text-muted-foreground">{t("No operator is waiting. New farm groups appear here when they sign up.")}</p>
       ) : (
         <ul className="divide-y divide-line">
           {waiting.slice(0, 4).map((u) => (

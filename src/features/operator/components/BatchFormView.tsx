@@ -13,6 +13,7 @@ import { useMyBatches } from "../api";
 import { useOperatorAccess } from "../useOperatorAccess";
 import { BatchForm } from "./BatchForm";
 import { VerificationBanner } from "./VerificationBanner";
+import { T } from "@/i18n/t";
 
 const FormSkeleton = () => <Skeleton className="h-[640px] w-full rounded-lg" />;
 
@@ -61,7 +62,7 @@ export function EditBatchView() {
   else if (batch.status !== "open")
     body = (
       <section className="rounded-lg border border-line bg-white">
-        <EmptyState compact title="This batch can't be edited" description={`It is ${batch.status}. Only open batches can be changed.`} actions={<BackButton />} />
+        <EmptyState compact title="This batch can't be edited" description={<T vars={{ s: batch.status }}>{"It is {s}. Only open batches can be changed."}</T>} actions={<BackButton />} />
       </section>
     );
   else body = <BatchForm me={access.me!} batch={batch} />;
@@ -80,7 +81,7 @@ export function EditBatchView() {
 function BackButton() {
   return (
     <Button asChild variant="outline-brand" size="lg">
-      <Link href="/dashboard/operator/my-batches">Back to my batches</Link>
+      <Link href="/dashboard/operator/my-batches"><T>Back to my batches</T></Link>
     </Button>
   );
 }

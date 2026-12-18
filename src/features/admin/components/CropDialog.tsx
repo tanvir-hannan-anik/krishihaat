@@ -19,6 +19,7 @@ import { errorMessage } from "@/lib/api/errors";
 import { applyFieldErrors } from "@/lib/api/form-errors";
 import { cn } from "@/lib/utils";
 import type { AdminCrop, CropInput } from "@/types/domain";
+import { useT } from "@/i18n/t";
 
 /** Mirror of the server's crop rules (crop.validation.ts). */
 const schema = z.object({
@@ -47,6 +48,7 @@ export function CropDialog({ open, onOpenChange, crop }: { open: boolean; onOpen
 function CropForm({ crop, onDone }: { crop?: AdminCrop; onDone: () => void }) {
   const create = useCreateCrop();
   const update = useUpdateCrop();
+  const { t } = useT();
   const {
     register,
     control,
@@ -74,23 +76,23 @@ function CropForm({ crop, onDone }: { crop?: AdminCrop; onDone: () => void }) {
         const body = Object.fromEntries(FIELDS.filter((f) => dirtyFields[f]).map((f) => [f, v[f]])) as Partial<CropInput>;
         if (Object.keys(body).length === 0) return onDone();
         await update.mutateAsync({ id: crop._id, body });
-        toast.success(`${v.name} saved.`);
+        toast.success(t("{name} saved.", { name: v.name }));
       } else {
         await create.mutateAsync({ ...v, season: v.season || undefined, description: v.description || undefined });
-        toast.success(`${v.name} added.`, { description: v.isActive ? "Operators can list it now." : "It stays hidden until you activate it." });
+        toast.success(t("{name} added.", { name: v.name }), { description: v.isActive ? t("Operators can list it now.") : t("It stays hidden until you activate it.") });
       }
       onDone();
     } catch (err) {
       const onField = applyFieldErrors(err, setError, FIELDS);
-      toast.error(onField ? "Please fix the highlighted fields." : errorMessage(err));
+      toast.error(onField ? t("Please fix the highlighted fields.") : t(errorMessage(err)));
     }
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
       <DialogHeader>
-        <DialogTitle className="font-display text-2xl font-bold text-ink">{crop ? `Edit ${crop.name}` : "Add a crop"}</DialogTitle>
-        <DialogDescription>Operators pick from active crops when they list a batch.</DialogDescription>
+        <DialogTitle className="font-display text-2xl font-bold text-ink">{crop ? t("Edit {name}", { name: crop.name }) : t("Add a crop")}</DialogTitle>
+        <DialogDescription>{t("Operators pick from active crops when they list a batch.")}</DialogDescription>
       </DialogHeader>
 
       <fieldset disabled={busy} className="space-y-4">
@@ -105,12 +107,12 @@ function CropForm({ crop, onDone }: { crop?: AdminCrop; onDone: () => void }) {
               render={({ field }) => (
                 <Select value={field.value} onValueChange={field.onChange}>
                   <SelectTrigger id="crop-category" onBlur={field.onBlur} aria-invalid={Boolean(errors.category)} className={cn(fieldInputClass, "h-12! w-full")}>
-                    <SelectValue placeholder="Choose a category" />
+                    <SelectValue placeholder={t("Choose a category")} />
                   </SelectTrigger>
                   <SelectContent position="popper">
                     {CROP_CATEGORIES.map((c) => (
                       <SelectItem key={c} value={c}>
-                        {c}
+                        {t(c)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -149,7 +151,7 @@ function CropForm({ crop, onDone }: { crop?: AdminCrop; onDone: () => void }) {
           render={({ field }) => (
             <label htmlFor="crop-active" className="flex cursor-pointer items-center gap-3 text-ink">
               <Switch id="crop-active" checked={field.value} onCheckedChange={field.onChange} />
-              Active, operators can list it
+              {t("Active, operators can list it")}
             </label>
           )}
         />
@@ -157,10 +159,10 @@ function CropForm({ crop, onDone }: { crop?: AdminCrop; onDone: () => void }) {
 
       <DialogFooter className="mx-0 mb-0 border-0 bg-transparent p-0 pt-2">
         <Button type="button" variant="outline-brand" size="lg" onClick={onDone} disabled={busy}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button type="submit" size="lg" disabled={busy} aria-busy={busy}>
-          {busy ? "Saving…" : crop ? "Save crop" : "Add crop"}
+          {busy ? t("Saving…") : crop ? t("Save crop") : t("Add crop")}
         </Button>
       </DialogFooter>
     </form>
