@@ -2,11 +2,13 @@
 
 import { Table2 } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
+import { useT } from "@/i18n/t";
 
 /** "Show as table" toggle under every chart: the same numbers as text (no colour needed to read them). */
 export function ChartTable({ caption, head, rows }: { caption: string; head: [string, string]; rows: { label: string; value: ReactNode }[] }) {
   const [open, setOpen] = useState(false);
   const id = useId();
+  const { t } = useT();
   return (
     <div className="mt-3">
       <button
@@ -16,7 +18,7 @@ export function ChartTable({ caption, head, rows }: { caption: string; head: [st
         onClick={() => setOpen((v) => !v)}
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-paddy-800 hover:underline"
       >
-        <Table2 className="size-4" aria-hidden /> {open ? "Hide table" : "Show as table"}
+        <Table2 className="size-4" aria-hidden /> {open ? t("Hide table") : t("Show as table")}
       </button>
       {open && (
         <div id={id} className="relative mt-3 overflow-x-auto">

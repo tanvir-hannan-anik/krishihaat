@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/i18n/t";
 
 export type Column<T> = {
   key: string;
@@ -38,12 +39,12 @@ export function DataTable<T>({
       {/* `relative` keeps sr-only and absolute children inside the scroll box (no page-wide overflow). */}
       <div className="relative hidden overflow-x-auto rounded-lg border border-line bg-white md:block">
         <table className="w-full border-collapse text-sm">
-          <caption className="sr-only">{caption}</caption>
+          <caption className="sr-only"><Tx>{caption}</Tx></caption>
           <thead>
             <tr className="border-b border-line text-left text-[13px] text-muted-foreground">
               {columns.map((c) => (
                 <th key={c.key} scope="col" className={cn("px-4 py-3.5 font-semibold first:pl-6 last:pr-6", c.align === "right" && "text-right", c.className)}>
-                  {c.header}
+                  <Tx>{c.header}</Tx>
                 </th>
               ))}
             </tr>
@@ -73,7 +74,7 @@ export function DataTable<T>({
                   .filter((c) => !c.hideOnCard)
                   .map((c) => (
                     <div key={c.key} className="contents">
-                      <dt className="text-muted-foreground">{c.header}</dt>
+                      <dt className="text-muted-foreground"><Tx>{c.header}</Tx></dt>
                       <dd className="min-w-0 text-right text-ink">{c.cell(row)}</dd>
                     </div>
                   ))}
@@ -82,7 +83,7 @@ export function DataTable<T>({
           </li>
         ))}
       </ul>
-      {footer && <div className="mt-3 text-sm text-muted-foreground">{footer}</div>}
+      {footer && <div className="mt-3 text-sm text-muted-foreground"><Tx>{footer}</Tx></div>}
     </div>
   );
 }

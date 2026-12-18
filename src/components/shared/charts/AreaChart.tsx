@@ -4,6 +4,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChartTable } from "./ChartTable";
 import { compactNumber, niceTicks } from "./scale";
+import { useT } from "@/i18n/t";
 
 export type Point = { label: string; value: number; hint?: string };
 
@@ -25,6 +26,8 @@ export function AreaChart({
   valueLabel: string;
   height?: number;
 }) {
+  const { n: digits, t: tr } = useT();
+  const fmt = (v: number) => digits(format(v));
   const [active, setActive] = useState<number | null>(null);
   const ticks = niceTicks(Math.max(0, ...data.map((d) => d.value)));
   const top = ticks[ticks.length - 1]!;
@@ -40,7 +43,7 @@ export function AreaChart({
         <div className="relative w-10 shrink-0 text-right text-xs text-muted-foreground tabular-nums" aria-hidden>
           {ticks.map((t) => (
             <span key={t} className="absolute right-0 -translate-y-1/2" style={{ bottom: `${(t / top) * 100}%` }}>
-              {compactNumber(t)}
+              {digits(compactNumber(t))}
             </span>
           ))}
         </div>
@@ -67,12 +70,12 @@ export function AreaChart({
             />
           ))}
           {/* Hit columns: wider than the marks, one per point. */}
-          <ul className="absolute -inset-x-2 inset-y-0 flex" aria-label={caption}>
+          <ul className="absolute -inset-x-2 inset-y-0 flex" aria-label={tr(caption)}>
             {data.map((d, i) => (
               <li key={d.label} className="relative flex-1">
                 <span
                   tabIndex={0}
-                  aria-label={`${d.label}: ${format(d.value)}${d.hint ? `, ${d.hint}` : ""}`}
+                  aria-label={`${d.label}: ${fmt(d.value)}${d.hint ? `, ${d.hint}` : ""}`}
                   onMouseEnter={() => setActive(i)}
                   onFocus={() => setActive(i)}
                   onBlur={() => setActive(null)}
@@ -91,7 +94,7 @@ export function AreaChart({
               style={{ left: `${x(active)}%` }}
             >
               <span className="block font-semibold">{data[active].label}</span>
-              {format(data[active].value)}
+              {fmt(data[active].value)}
               {data[active].hint && <span className="block text-white/70">{data[active].hint}</span>}
             </div>
           )}
@@ -108,8 +111,8 @@ export function AreaChart({
           </span>
         ))}
       </div>
-      <figcaption className="sr-only">{caption}</figcaption>
-      <ChartTable caption={caption} head={["", valueLabel]} rows={data.map((d) => ({ label: d.label, value: format(d.value) }))} />
+      <figcaption className="sr-only">{tr(caption)}</figcaption>
+      <ChartTable caption={tr(caption)} head={["", tr(valueLabel)]} rows={data.map((d) => ({ label: d.label, value: fmt(d.value) }))} />
     </figure>
   );
 }

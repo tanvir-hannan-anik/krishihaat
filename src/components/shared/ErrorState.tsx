@@ -4,6 +4,7 @@ import { RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/api/errors";
 import { EmptyState } from "./EmptyState";
+import { T } from "@/i18n/t";
 
 /** Inline error for failed queries: Moyna's "sorry" pose, the server's message and a Retry button. */
 export function ErrorState({
@@ -27,7 +28,7 @@ export function ErrorState({
         actions={
           onRetry && (
             <Button variant="outline-brand" size="lg" onClick={onRetry}>
-              <RotateCw /> Try again
+              <RotateCw /> <T>Try again</T>
             </Button>
           )
         }

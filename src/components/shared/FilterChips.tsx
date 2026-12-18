@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 import { cn } from "@/lib/utils";
+import { Tx, useT } from "@/i18n/t";
 
 export type Chip = { value: string; label: string; count?: number };
 
@@ -15,6 +16,7 @@ export function FilterChips({ chips, param = "status", label }: { chips: Chip[];
   const pathname = usePathname();
   const params = useSearchParams();
   const [, startTransition] = useTransition();
+  const { t } = useT();
   const current = params.get(param) ?? chips[0]?.value ?? "";
 
   const select = (value: string) => {
@@ -26,7 +28,7 @@ export function FilterChips({ chips, param = "status", label }: { chips: Chip[];
   };
 
   return (
-    <div role="group" aria-label={label} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+    <div role="group" aria-label={t(label)} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
       {chips.map((chip) => {
         const active = chip.value === current;
         return (
@@ -40,8 +42,8 @@ export function FilterChips({ chips, param = "status", label }: { chips: Chip[];
               active ? "border-paddy-800 bg-paddy-800 font-semibold text-white" : "border-line bg-white text-ink hover:border-paddy-300 hover:bg-paddy-50",
             )}
           >
-            {chip.label}
-            {chip.count !== undefined && <span className={cn("text-xs", active ? "text-white/75" : "text-muted-foreground")}>{chip.count}</span>}
+            <Tx>{chip.label}</Tx>
+            {chip.count !== undefined && <span className={cn("text-xs", active ? "text-white/75" : "text-muted-foreground")}><Tx>{chip.count}</Tx></span>}
           </button>
         );
       })}

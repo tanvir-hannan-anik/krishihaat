@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 import { ChartTable } from "./ChartTable";
 import { compactNumber, niceTicks } from "./scale";
+import { useT } from "@/i18n/t";
 
 export type Bar = { label: string; value: number; hint?: string };
 
@@ -24,6 +25,8 @@ export function BarChart({
   valueLabel: string;
   height?: number;
 }) {
+  const { n: digits, t: tr } = useT();
+  const fmt = (v: number) => digits(format(v));
   const max = Math.max(0, ...data.map((d) => d.value));
   const ticks = niceTicks(max);
   const top = ticks[ticks.length - 1]!;
@@ -36,7 +39,7 @@ export function BarChart({
         <div className="relative w-10 shrink-0 text-right text-xs text-muted-foreground tabular-nums" aria-hidden>
           {ticks.map((t) => (
             <span key={t} className="absolute right-0 -translate-y-1/2" style={{ bottom: `${(t / top) * 100}%` }}>
-              {compactNumber(t)}
+              {digits(compactNumber(t))}
             </span>
           ))}
         </div>
@@ -44,14 +47,14 @@ export function BarChart({
           {ticks.map((t) => (
             <div key={t} aria-hidden className={cn("absolute inset-x-0 border-t", t === 0 ? "border-ink/25" : "border-line/70")} style={{ bottom: `${(t / top) * 100}%` }} />
           ))}
-          <ul className="absolute inset-0 flex items-end gap-[2px]" aria-label={caption}>
+          <ul className="absolute inset-0 flex items-end gap-[2px]" aria-label={tr(caption)}>
             {data.map((d, i) => {
               const h = top > 0 ? (d.value / top) * 100 : 0;
               return (
                 <li key={d.label} className="group relative flex h-full flex-1 items-end justify-center">
                   <span
                     tabIndex={0}
-                    aria-label={`${d.label}: ${format(d.value)}${d.hint ? `, ${d.hint}` : ""}`}
+                    aria-label={`${d.label}: ${fmt(d.value)}${d.hint ? `, ${d.hint}` : ""}`}
                     className="relative flex h-full w-full max-w-14 items-end justify-center outline-none"
                   >
                     <span
@@ -64,7 +67,7 @@ export function BarChart({
                     />
                     {i === peak && (
                       <span aria-hidden className="absolute -translate-y-1 text-xs font-semibold text-ink tabular-nums" style={{ bottom: `${h}%` }}>
-                        {compactNumber(d.value)}
+                        {digits(compactNumber(d.value))}
                       </span>
                     )}
                     <span
@@ -72,7 +75,7 @@ export function BarChart({
                       className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden w-max max-w-48 -translate-x-1/2 rounded-md bg-ink px-2.5 py-1.5 text-xs text-white shadow-lg group-focus-within:block group-hover:block"
                     >
                       <span className="block font-semibold">{d.label}</span>
-                      {format(d.value)}
+                      {fmt(d.value)}
                       {d.hint && <span className="block text-white/70">{d.hint}</span>}
                     </span>
                   </span>
@@ -89,8 +92,8 @@ export function BarChart({
           </span>
         ))}
       </div>
-      <figcaption className="sr-only">{caption}</figcaption>
-      <ChartTable caption={caption} head={["", valueLabel]} rows={data.map((d) => ({ label: d.label, value: format(d.value) }))} />
+      <figcaption className="sr-only">{tr(caption)}</figcaption>
+      <ChartTable caption={tr(caption)} head={["", tr(valueLabel)]} rows={data.map((d) => ({ label: d.label, value: fmt(d.value) }))} />
     </figure>
   );
 }

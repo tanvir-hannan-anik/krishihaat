@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/i18n/t";
 
 export type Stat = { label: string; value: ReactNode; hint?: ReactNode; tone?: "default" | "good" | "warn" };
 
@@ -20,9 +21,9 @@ export function StatStrip({ stats, className }: { stats: Stat[]; className?: str
           key={s.label}
           className={cn("px-5 py-5 sm:px-6", i % 2 === 1 && "border-l border-line lg:border-l-0", i >= 2 && "border-t border-line lg:border-t-0")}
         >
-          <dt className="text-sm text-muted-foreground">{s.label}</dt>
-          <dd className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{s.value}</dd>
-          {s.hint && <dd className={cn("mt-1 text-sm", HINT_TONE[s.tone ?? "default"])}>{s.hint}</dd>}
+          <dt className="text-sm text-muted-foreground"><Tx>{s.label}</Tx></dt>
+          <dd className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl"><Tx>{s.value}</Tx></dd>
+          {s.hint && <dd className={cn("mt-1 text-sm", HINT_TONE[s.tone ?? "default"])}><Tx>{s.hint}</Tx></dd>}
         </div>
       ))}
     </dl>

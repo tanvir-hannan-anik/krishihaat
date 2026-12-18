@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/i18n/t";
 
 /** White dashboard card with a title row (kit "Recent orders", "Needs you", charts). */
 export function Panel({
@@ -22,7 +23,7 @@ export function Panel({
       {title && (
         <div className="flex items-center justify-between gap-3 px-5 pt-5 sm:px-6">
           <h2 id={titleId} className="font-display text-xl font-bold text-ink">
-            {title}
+            <Tx>{title}</Tx>
           </h2>
           {action && <div className="shrink-0 text-sm">{action}</div>}
         </div>

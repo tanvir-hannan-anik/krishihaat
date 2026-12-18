@@ -12,6 +12,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Tx } from "@/i18n/t";
 
 /**
  * Confirmation before every delete / cancel / irreversible action (L9), in the kit's
@@ -75,13 +76,13 @@ export function ConfirmDialog({
       {trigger && <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>}
       <AlertDialogContent className="gap-5 rounded-xl p-6 data-[size=default]:sm:max-w-lg">
         <AlertDialogHeader>
-          <AlertDialogTitle className="font-display text-2xl font-bold text-ink">{title}</AlertDialogTitle>
-          {description && <AlertDialogDescription className="text-base text-ink/80">{description}</AlertDialogDescription>}
+          <AlertDialogTitle className="font-display text-2xl font-bold text-ink"><Tx>{title}</Tx></AlertDialogTitle>
+          {description && <AlertDialogDescription className="text-base text-ink/80"><Tx>{description}</Tx></AlertDialogDescription>}
         </AlertDialogHeader>
         {children}
         <AlertDialogFooter className="mx-0 mb-0 border-0 bg-transparent p-0">
           <AlertDialogCancel variant="outline-brand" size="lg" disabled={pending}>
-            {cancelLabel}
+            <Tx>{cancelLabel}</Tx>
           </AlertDialogCancel>
           <Button
             variant={tone === "danger" ? "danger" : "default"}
@@ -90,7 +91,7 @@ export function ConfirmDialog({
             aria-busy={pending}
             onClick={() => void confirm()}
           >
-            {pending ? pendingLabel : confirmLabel}
+            <Tx>{pending ? pendingLabel : confirmLabel}</Tx>
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -13,6 +13,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/types/auth";
 import { useShell, useSidebarCollapsed } from "./ShellProvider";
+import { useT } from "@/i18n/t";
 
 /**
  * Role-based sidebar menu (DL1), kit dashboard sidebar: logo, menu with a soft-green active
@@ -27,6 +28,7 @@ export function SidebarNav({ role, isVerified: initialVerified }: { role: Role; 
   const { logout, pending } = useLogout();
   const isVerified = user ? Boolean(user.isVerified) : initialVerified;
   const close = () => inSheet && setMobileOpen(false);
+  const { t } = useT();
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -34,7 +36,7 @@ export function SidebarNav({ role, isVerified: initialVerified }: { role: Role; 
         <Logo variant={collapsed ? "mark" : "color"} />
       </div>
 
-      <nav className="min-h-0 flex-1 overflow-y-auto px-3 pt-4" aria-label="Dashboard menu">
+      <nav className="min-h-0 flex-1 overflow-y-auto px-3 pt-4" aria-label={t("Dashboard menu")}>
         <ul className="space-y-1.5">
           {DASHBOARD_NAV[role].map((item) => {
             const active = isNavActive(pathname, item);
@@ -52,9 +54,9 @@ export function SidebarNav({ role, isVerified: initialVerified }: { role: Role; 
                 )}
               >
                 <item.icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
-                {collapsed ? <span className="sr-only">{item.label}</span> : <span className="truncate">{item.label}</span>}
+                {collapsed ? <span className="sr-only">{t(item.label)}</span> : <span className="truncate">{t(item.label)}</span>}
                 {locked && !collapsed && (
-                  <Clock className="ml-auto size-4 text-turmeric-700" aria-label="Available after verification" />
+                  <Clock className="ml-auto size-4 text-turmeric-700" aria-label={t("Available after verification")} />
                 )}
               </Link>
             );
@@ -63,7 +65,7 @@ export function SidebarNav({ role, isVerified: initialVerified }: { role: Role; 
                 {collapsed ? (
                   <Tooltip>
                     <TooltipTrigger asChild>{link}</TooltipTrigger>
-                    <TooltipContent side="right">{locked ? `${item.label} (after verification)` : item.label}</TooltipContent>
+                    <TooltipContent side="right">{locked ? t("{label} (after verification)", { label: t(item.label) }) : t(item.label)}</TooltipContent>
                   </Tooltip>
                 ) : (
                   link
@@ -76,10 +78,10 @@ export function SidebarNav({ role, isVerified: initialVerified }: { role: Role; 
         {role !== "admin" && !collapsed && (
           <div className="mt-8 flex gap-2 rounded-lg bg-turmeric-50 p-4">
             <div className="min-w-0">
-              <p className="font-semibold text-ink">Ask Moyna</p>
-              <p className="mt-1 text-sm text-muted-foreground">Find batches or check a harvest date.</p>
+              <p className="font-semibold text-ink">{t("Ask Moyna")}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t("Find batches or check a harvest date.")}</p>
               <Link href="/ask-moyna" onClick={close} className="mt-4 inline-block text-sm font-semibold text-paddy-800 hover:underline">
-                Open chat
+                {t("Open chat")}
               </Link>
             </div>
             <Moyna pose="hello" size={64} className="self-start" />
@@ -88,13 +90,13 @@ export function SidebarNav({ role, isVerified: initialVerified }: { role: Role; 
       </nav>
 
       <div className="shrink-0 space-y-1 border-t border-line px-3 py-4">
-        <SidebarAction collapsed={collapsed} label="Back to the website">
+        <SidebarAction collapsed={collapsed} label={t("Back to the website")}>
           <Link href="/" onClick={close} className={actionClass(collapsed)}>
             <House className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
-            {collapsed ? <span className="sr-only">Back to the website</span> : "Back to the website"}
+            {collapsed ? <span className="sr-only">{t("Back to the website")}</span> : t("Back to the website")}
           </Link>
         </SidebarAction>
-        <SidebarAction collapsed={collapsed} label="Log out">
+        <SidebarAction collapsed={collapsed} label={t("Log out")}>
           <button
             type="button"
             disabled={pending}
@@ -105,7 +107,7 @@ export function SidebarNav({ role, isVerified: initialVerified }: { role: Role; 
             className={cn(actionClass(collapsed), "w-full text-khata-700 hover:bg-khata-50 hover:text-khata-700")}
           >
             <LogOut className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
-            {collapsed ? <span className="sr-only">Log out</span> : pending ? "Logging out…" : "Log out"}
+            {collapsed ? <span className="sr-only">{t("Log out")}</span> : pending ? t("Logging out…") : t("Log out")}
           </button>
         </SidebarAction>
       </div>

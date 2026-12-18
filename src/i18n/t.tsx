@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, type ReactNode } from "react";
 import { useLang, type Lang } from "./lang";
 import { bn } from "./messages";
 import { formatDate } from "@/lib/format";
@@ -57,6 +57,17 @@ export function useT() {
 export function T({ children, vars }: { children: string; vars?: Vars }) {
   const { t } = useT();
   return <>{t(children, vars)}</>;
+}
+
+/**
+ * Translates its child when it is plain text (and writes its digits in Bangla); anything else is
+ * rendered as given. Used inside shared building blocks whose props may be text or JSX.
+ */
+export function Tx({ children }: { children: ReactNode }) {
+  const { t, n } = useT();
+  if (typeof children === "string") return <>{n(t(children))}</>;
+  if (typeof children === "number") return <>{n(children)}</>;
+  return <>{children}</>;
 }
 
 /** Digits in the active language, for server components: `<N>{formatBDT(1620)}</N>`. */

@@ -1,5 +1,6 @@
 import { STATUS, statusKey, type StatusKey } from "@/constants/status";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/i18n/t";
 
 /**
  * Status pill for batches, orders, payments, transactions and accounts (kit "Status badges").
@@ -16,7 +17,7 @@ export function StatusBadge({ status, className }: { status: StatusKey | string 
         className,
       )}
     >
-      {def?.label ?? String(status ?? "Unknown")}
+      <Tx>{def?.label ?? String(status ?? "Unknown")}</Tx>
     </span>
   );
 }
