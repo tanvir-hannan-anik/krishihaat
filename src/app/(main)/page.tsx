@@ -1,13 +1,15 @@
 import { Suspense } from "react";
 import { BatchGridSkeleton } from "@/features/batches/components/BatchGrid";
+import { AskMoynaBand } from "@/features/home/components/AskMoynaBand";
 import { HarvestCalendar, HarvestCalendarSkeleton } from "@/features/home/components/HarvestCalendar";
 import { Hero } from "@/features/home/components/Hero";
 import { HowItWorks } from "@/features/home/components/HowItWorks";
 import { LatestBatches } from "@/features/home/components/LatestBatches";
+import { OperatorsBand, OperatorsBandSkeleton } from "@/features/home/components/OperatorsBand";
 import { SellerCta } from "@/features/home/components/SellerCta";
 
 /**
- * Home (H1–H5). Static parts are prerendered; the live parts (closing soon, latest batches,
+ * Home (H1–H5) + the kit's operators band (live figures) and Moyna, the AI helper. Static parts are prerendered; the live parts (closing soon, latest batches,
  * harvest calendar) are read from the API at request time and stream in behind skeletons.
  */
 export default function HomePage() {
@@ -34,6 +36,12 @@ export default function HomePage() {
           <HarvestCalendar />
         </Suspense>
       </section>
+
+      <Suspense fallback={<OperatorsBandSkeleton />}>
+        <OperatorsBand />
+      </Suspense>
+
+      <AskMoynaBand />
 
       <SellerCta />
     </>

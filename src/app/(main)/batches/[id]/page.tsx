@@ -12,6 +12,7 @@ import { BatchImage } from "@/features/batches/components/BatchImage";
 import { MobileReserveBar } from "@/features/batches/components/MobileReserveBar";
 import { OperatorCard } from "@/features/batches/components/OperatorCard";
 import { ReservePanel } from "@/features/batches/components/ReservePanel";
+import { MoynaBatchTips } from "@/features/moyna/components/MoynaBatchTips";
 import { ShieldCheck } from "lucide-react";
 import type { Batch } from "@/types/domain";
 
@@ -82,6 +83,8 @@ async function BatchDetails({ params }: Pick<PageProps<"/batches/[id]">, "params
               </h2>
               <p className="mt-3 max-w-3xl text-lg leading-relaxed whitespace-pre-line text-ink/85">{batch.description}</p>
             </section>
+
+            {batch.isOrderable && <MoynaBatchTips cropName={batch.cropName} title={batch.title} district={batch.district} />}
           </div>
 
           <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
