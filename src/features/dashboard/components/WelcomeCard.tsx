@@ -1,7 +1,9 @@
 "use client";
 
 import { BadgeCheck, Clock, TriangleAlert } from "lucide-react";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Skeleton } from "@/components/ui/skeleton";
+import { DASHBOARD_EYEBROW } from "@/constants/nav";
 import { ROLE_LABEL } from "@/constants/routes";
 import { useMe } from "@/features/user/api";
 
@@ -21,16 +23,16 @@ export function WelcomeCard() {
     );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
+      <PageHeader eyebrow={DASHBOARD_EYEBROW[me.role]} title={`Hello, ${me.name.split(" ")[0]}`} />
       {me.role === "operator" && !me.isVerified && (
         <p className="flex gap-2 rounded-lg border border-turmeric-300 bg-turmeric-50 p-4 text-ink">
           <Clock className="mt-0.5 size-5 shrink-0 text-turmeric-700" aria-hidden />
           Your account is pending admin verification. You cannot create batches until your account is verified.
         </p>
       )}
-      <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-line">
+      <div className="rounded-lg border border-line bg-white p-6">
         <p className="text-sm text-muted-foreground">Signed in as {ROLE_LABEL[me.role]}</p>
-        <h1 className="mt-1 font-display text-3xl font-bold text-ink">Hello, {me.name}</h1>
         <dl className="mt-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
           <Row label="Email" value={me.email} />
           <Row label="Phone" value={me.phone} />
