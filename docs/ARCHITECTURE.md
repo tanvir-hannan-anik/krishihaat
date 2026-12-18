@@ -249,3 +249,13 @@ dashboard/layout.tsx (static shell, prerendered)
 **Writes:** every destructive or irreversible action (delete batch, cancel/dispatch/deliver, delete crop, remove verification) goes through `ConfirmDialog`; success and failure are sonner toasts; mutations invalidate their query family (`operator`, `crops`, `admin`, `orders`).
 
 **Gotchas:** a grid that holds charts needs `grid-cols-1` (or `min-w-0` items) on phones, or the label row widens the page. Hidden (Activity) routes keep their DOM, so duplicate element ids exist off-screen; tests use `:visible`.
+
+## 12. Moyna, the AI helper (Segment 14)
+- **One conversation, two views.** `features/moyna/store.ts` is a small external store (`useSyncExternalStore`) shared by the floating `MoynaLauncher` and the `/ask-moyna` page (`AskMoynaView`). Conversations are saved in `localStorage` under `kh-moyna-v1:<user id>` (20 chats × 60 messages max); guests keep nothing, and another account on the same browser never sees them.
+- **Engine.** `useMoynaChat` sends `POST /api/ai/assistant` `{ message, history }` (last 8 turns, ≤ 1500 chars each; error notices are never sent back) through `lib/api/http.ts` (Bearer JWT). The server answers buyers only, builds the batch snapshot and returns `batches` from the database; the client renders those as cards and the reply as safe text (`MoynaText`: paragraphs, lists, **bold**; never HTML).
+- **Errors.** 429 → sleep pose + "free AI limit reached", 503 → "resting", 401/403/network → friendly notices; the question is put back in the composer. Provider error text is never shown.
+- **Access.** Guests see a log-in prompt (redirect back to the page); operators/admins see a "buyers only" note on `/ask-moyna`, and the launcher, the home band and the batch tips card are hidden for them.
+- **Launcher.** Fixed bottom-right (above the phone "Reserve" bar on batch pages); hidden on `/ask-moyna`, `/login`, `/register`, `/payment/*` and operator/admin dashboards. Greets once per browser session, bobs and hops (motion; reduced-motion respected), Escape closes, full screen on phones. `moynaStore.ask(question)` opens it and asks at once (batch tips, home chips) in a new conversation.
+- **Poses** follow the kit rules: hello (welcome), think (waiting), talk (answer), sorry (error), sleep (limit / unavailable).
+- **Page scrollbar** is hidden site-wide (`html { scrollbar-width: none }`, owner request); scroll areas inside panels use the thin themed `.kh-thin-scroll`.
+
