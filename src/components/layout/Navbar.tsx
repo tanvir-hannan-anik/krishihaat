@@ -109,7 +109,7 @@ export function Navbar() {
             </DropdownMenu>
           ) : (
             <div className="hidden items-center gap-6 md:flex">
-              <Link href="/register" className="text-[15px] text-ink/85 hover:text-paddy-800">
+              <Link href="/register?as=operator" className="text-[15px] text-ink/85 hover:text-paddy-800">
                 Sell your harvest
               </Link>
               <Link href={loginHref} className="text-[15px] font-semibold text-ink hover:text-paddy-800">
@@ -156,7 +156,7 @@ function MobileMenu({ open, onOpenChange, loginHref }: { open: boolean; onOpenCh
           <Logo />
         </div>
         <ul className="space-y-1 px-6 pt-8">
-          {[...PUBLIC_NAV, ...(user ? [] : [{ href: "/register", label: "Sell your harvest" }])].map((l) => {
+          {[...PUBLIC_NAV, ...(user ? [] : [{ href: "/register?as=operator", label: "Sell your harvest" }])].map((l) => {
             const active = isNavActive(pathname, l) && l.label !== "Sell your harvest";
             return (
               <li key={l.label}>

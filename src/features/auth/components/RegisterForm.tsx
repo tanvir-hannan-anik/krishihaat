@@ -41,7 +41,7 @@ export function RegisterForm() {
     formState: { errors, isSubmitting },
   } = useForm<RegisterInput, unknown, RegisterValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { accountType: "user", name: "", phone: "", email: "", district: "", farmName: "", password: "" },
+    defaultValues: { accountType: params.get("as") === "operator" ? "operator" : "user", name: "", phone: "", email: "", district: "", farmName: "", password: "" },
     mode: "onTouched",
   });
 

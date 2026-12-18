@@ -19,7 +19,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
     title: "Sell",
     links: [
-      { href: "/register", label: "Register as operator" },
+      { href: "/register?as=operator", label: "Register as operator" },
       { href: "/about", label: "Operator guide" },
       { href: "/about", label: "Verification" },
     ],
