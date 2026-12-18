@@ -2,13 +2,14 @@
 
 Update at the end of every segment. Master checklist: workspace `../REQUIREMENTS-CHECKLIST.md` (not committed).
 
-**Meaningful commits: 7 / 20** (Segments 2–4, pushed 2026-12-18)
+**Meaningful commits: 10 / 20** (Segments 2–4 + auth fixes, pushed 2026-12-18)
 
 | Segment | Date | Scope | Client outcome | Commits |
 |---|---|---|---|---|
 | 1 | 2026-12-18 | Audit | Repo found empty (no commits) | 0 |
 | 2 | 2026-12-18 | Architecture | Docs: ARCHITECTURE, CONVENTIONS, DECISIONS, PRD, CLAUDE.md, README, `.env.example`, `.gitignore`. **No code yet.** Awaiting approval | see below |
 | 3–4 | 2026-12-18 | Scaffold + authentication | Next 16.5 (Cache Components, React Compiler), Tailwind 4 with kit tokens, Anek Bangla + Hind Siliguri, shadcn (radix-nova) + kit button variants, brand/Moyna/photo assets. Auth: BetterAuth client (jwtClient + additional fields), `/api/auth` rewrite, in-memory JWT cache + axios Bearer client, `proxy.ts`, cached `getServerSession`, `RoleGate` (session + role, inside Suspense). UI: auth-aware Navbar (skeleton, avatar menu, role badge, logout, mobile menu), footer, `/login` + `/register` (kit split screen, zod + RHF, errors under fields, toasts, live password checklist, 64-district grouped select, farm name for operators, Google button), dashboards with role gates + `/users/me` welcome card + operator verification banner, `/forbidden`, `not-found`. **Verified:** typecheck, lint, production build (dashboards PPR), 30/30 e2e checks against the real API | see below |
+| 4 (fixes) | 2026-12-18 | Auth bug pass | Real-browser test (Edge via playwright-core): (1) the `/login` and `/register` proxy redirect broke router prefetches right after sign-in (failed RSC requests); fixed with a matcher `missing: next-router-prefetch` rule plus a `GuestOnly` client guard; (2) the district Select switched from uncontrolled to controlled; now always controlled; (3) navbar links 404'd; added placeholder pages for /batches, /ask-moyna, /about. Verified in the browser on dev and production builds with no console errors; 30/30 API e2e | – |
 
 ## Suggested commits (on approval)
 1. `docs: add architecture, PRD and project context`
