@@ -4,6 +4,7 @@ import { Sparkles } from "lucide-react";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { moynaStore } from "../store";
 import { MoynaFigure } from "./MoynaFigure";
+import { useT } from "@/i18n/t";
 
 /**
  * Batch details (kit 03 "Moyna's tips"): ready-made questions about this crop that open the Moyna chat and
@@ -12,14 +13,15 @@ import { MoynaFigure } from "./MoynaFigure";
  */
 export function MoynaBatchTips({ cropName, title, district }: { cropName: string; title: string; district: string }) {
   const { role, isPending } = useCurrentUser();
+  const { t, place } = useT();
   if (isPending || (role && role !== "user")) return null;
 
   const crop = cropName.toLowerCase();
   const questions = [
-    `How should I store ${crop} after delivery?`,
-    `Is "${title}" a good price compared with other ${crop} batches?`,
-    `What can I cook with ${crop}?`,
-    `Are there other ${crop} batches near ${district}?`,
+    t("How should I store {crop} after delivery?", { crop }),
+    t('Is "{title}" a good price compared with other {crop} batches?', { title, crop }),
+    t("What can I cook with {crop}?", { crop }),
+    t("Are there other {crop} batches near {district}?", { crop, district: place(district) }),
   ];
 
   return (
@@ -27,9 +29,9 @@ export function MoynaBatchTips({ cropName, title, district }: { cropName: string
       <MoynaFigure pose="talk" size={88} className="shrink-0 self-center sm:self-start" />
       <div className="min-w-0">
         <h2 id="moyna-tips" className="text-2xl text-ink">
-          Ask Moyna about this {crop}
+          {t("Ask Moyna about this {crop}", { crop })}
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">Moyna, our AI helper, answers from this batch and every batch open right now.</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t("Moyna, our AI helper, answers from this batch and every batch open right now.")}</p>
         <ul className="mt-4 flex flex-wrap gap-2">
           {questions.map((q) => (
             <li key={q}>

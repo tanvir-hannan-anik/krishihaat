@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "../auth-errors";
+import { useT } from "@/i18n/t";
 
 function GoogleIcon() {
   return (
@@ -26,6 +27,7 @@ function GoogleIcon() {
  */
 export function GoogleButton({ redirectTo, label = "Continue with Google" }: { redirectTo: string; label?: string }) {
   const [pending, setPending] = useState(false);
+  const { t } = useT();
 
   const onClick = async () => {
     setPending(true);
@@ -45,7 +47,7 @@ export function GoogleButton({ redirectTo, label = "Continue with Google" }: { r
   return (
     <Button type="button" variant="outline" size="xl" className="w-full border-line bg-white text-ink hover:bg-page" onClick={onClick} disabled={pending}>
       {pending ? <Loader2 className="size-5 animate-spin" /> : <GoogleIcon />}
-      {pending ? "Opening Google…" : label}
+      {pending ? t("Opening Google…") : t(label)}
     </Button>
   );
 }

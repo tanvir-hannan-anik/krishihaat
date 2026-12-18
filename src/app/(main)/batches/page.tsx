@@ -11,6 +11,7 @@ import { BatchFilters, BatchFiltersSkeleton } from "@/features/batches/component
 import { BatchGrid, BatchGridSkeleton } from "@/features/batches/components/BatchGrid";
 import { Pagination } from "@/features/batches/components/Pagination";
 import { batchQueryString, hasFilters, PAGE_SIZE, parseBatchQuery, type BatchQuery } from "@/features/batches/query";
+import { Place, T } from "@/i18n/t";
 
 export const metadata: Metadata = {
   title: "Harvest batches",
@@ -31,8 +32,8 @@ export default function BatchesPage({ searchParams }: PageProps<"/batches">) {
           <PageHeader
             size="page"
             className="mt-4"
-            title="Harvest batches"
-            description="Every batch is open for pre-order until its harvest date or until the kilos run out."
+            title={<T>Harvest batches</T>}
+            description={<T>Every batch is open for pre-order until its harvest date or until the kilos run out.</T>}
           />
         </div>
       </section>
@@ -67,15 +68,15 @@ async function BatchResultsList({ query }: { query: BatchQuery }) {
     return filtered ? (
       <EmptyState
         className="mt-6"
-        title="No batch matches that yet"
-        description={`Nobody is listing ${describe(query) || "that"} right now. Try fewer filters, or ask Moyna to help you find something close.`}
+        title={<T>No batch matches that yet</T>}
+        description={<T>Nothing matches those filters right now. Try fewer filters, or ask Moyna to help you find something close.</T>}
         actions={
           <>
             <Button asChild size="xl">
-              <Link href="/batches">Clear filters</Link>
+              <Link href="/batches"><T>Clear filters</T></Link>
             </Button>
             <Button asChild size="xl" variant="outline-brand">
-              <Link href="/ask-moyna">Ask Moyna</Link>
+              <Link href="/ask-moyna"><T>Ask Moyna</T></Link>
             </Button>
           </>
         }
@@ -84,11 +85,11 @@ async function BatchResultsList({ query }: { query: BatchQuery }) {
       <EmptyState
         className="mt-6"
         pose="sleep"
-        title="No batches are open right now"
-        description="Farmer groups list new harvests every week. Check back soon, or ask Moyna what's coming next."
+        title={<T>No batches are open right now</T>}
+        description={<T>{"Farmer groups list new harvests every week. Check back soon, or ask Moyna what's coming next."}</T>}
         actions={
           <Button asChild size="xl" variant="outline-brand">
-            <Link href="/ask-moyna">Ask Moyna</Link>
+            <Link href="/ask-moyna"><T>Ask Moyna</T></Link>
           </Button>
         }
       />
@@ -99,11 +100,11 @@ async function BatchResultsList({ query }: { query: BatchQuery }) {
     return (
       <EmptyState
         className="mt-6"
-        title="That page is past the last batch"
-        description={`There are ${data.total} batches over ${data.totalPages} page${data.totalPages === 1 ? "" : "s"}.`}
+        title={<T>That page is past the last batch</T>}
+        description={<T vars={{ n: data.total, p: data.totalPages }}>{"There are {n} batches over {p} pages."}</T>}
         actions={
           <Button asChild size="xl">
-            <Link href={`/batches${batchQueryString({ ...query, page: 1 })}`}>Go to page 1</Link>
+            <Link href={`/batches${batchQueryString({ ...query, page: 1 })}`}><T>Go to page 1</T></Link>
           </Button>
         }
       />
@@ -117,18 +118,18 @@ async function BatchResultsList({ query }: { query: BatchQuery }) {
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p aria-live="polite" className="text-ink">
           <span className="font-semibold">
-            {data.total} {data.total === 1 ? "batch" : "batches"}
+            <T vars={{ n: data.total }}>{data.total === 1 ? "{n} batch" : "{n} batches"}</T>
           </span>
-          {filtered && <span className="ml-2 text-muted-foreground">match {describe(query)}</span>}
+          {filtered && <span className="ml-2 text-muted-foreground"><T>match</T> {describe(query)}</span>}
           {data.totalPages > 1 && (
             <span className="ml-2 text-sm text-muted-foreground">
-              · showing {from}–{to}
+              · <T vars={{ from, to }}>{"showing {from}–{to}"}</T>
             </span>
           )}
         </p>
         {filtered && (
           <Link href="/batches" className="text-sm font-semibold text-khata-700 hover:underline">
-            Clear filters
+            <T>Clear filters</T>
           </Link>
         )}
       </div>
@@ -140,8 +141,23 @@ async function BatchResultsList({ query }: { query: BatchQuery }) {
 
 /** "“mango” in Fruit, Rajshahi" */
 function describe(q: BatchQuery) {
-  const where = [q.category, q.district].filter(Boolean).join(", ");
-  return [q.search && `“${q.search}”`, where && `in ${where}`].filter(Boolean).join(" ");
+  const where = [q.category, q.district].filter((v): v is NonNullable<typeof v> => Boolean(v));
+  return (
+    <>
+      {q.search && `“${q.search}” `}
+      {where.length > 0 && (
+        <>
+          <T>in</T>{" "}
+          {where.map((w, i) => (
+            <span key={w}>
+              {i > 0 && ", "}
+              <Place>{w}</Place>
+            </span>
+          ))}
+        </>
+      )}
+    </>
+  );
 }
 
 function ResultsSkeleton() {

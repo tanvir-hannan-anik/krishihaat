@@ -3,6 +3,7 @@ import { KgTally } from "@/components/shared/KgTally";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getBatches, requestTime } from "@/features/batches/api.server";
 import { daysUntil, formatKg } from "@/lib/format";
+import { N, Place, T } from "@/i18n/t";
 
 const monthLabel = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
 
@@ -16,12 +17,12 @@ export async function ClosingSoon() {
     <section className="khata pt-4 pr-5 pb-4 shadow-lift" aria-labelledby="closing-soon">
       <div className="flex items-baseline justify-between">
         <h2 id="closing-soon" className="text-xl text-ink">
-          Closing soon
+          <T>Closing soon</T>
         </h2>
         <span className="text-sm text-khata-700">{monthLabel.format(now)}</span>
       </div>
       {soon.length === 0 ? (
-        <p className="mt-4 text-sm text-muted-foreground">No batch closes soon. New harvests are listed every week.</p>
+        <p className="mt-4 text-sm text-muted-foreground"><T>No batch closes soon. New harvests are listed every week.</T></p>
       ) : (
         <ol className="mt-3 divide-y divide-line/70">
           {soon.map((b, i) => {
@@ -29,23 +30,23 @@ export async function ClosingSoon() {
             return (
               <li key={b._id} className="relative py-3">
                 <span className="absolute top-3 -left-9 text-sm text-muted-foreground" aria-hidden>
-                  {i + 1}
+                  <N>{i + 1}</N>
                 </span>
                 <div className="flex items-baseline justify-between gap-3">
                   <Link href={`/batches/${b._id}`} className="min-w-0 truncate font-semibold text-ink hover:underline">
-                    {b.cropName} <span className="font-normal text-muted-foreground">{b.district}</span>
+                    {b.cropName} <span className="font-normal text-muted-foreground"><Place>{b.district}</Place></span>
                   </Link>
-                  <span className="shrink-0 text-sm font-semibold text-paddy-700">{days <= 1 ? "Tomorrow" : `${days} days`}</span>
+                  <span className="shrink-0 text-sm font-semibold text-paddy-700">{days <= 1 ? <T>Tomorrow</T> : <T vars={{ n: days }}>{"{n} days"}</T>}</span>
                 </div>
                 <KgTally available={b.availableKg} total={b.totalKg} blocks={10} className="mt-2 max-w-40" />
-                <p className="mt-1 text-right text-xs text-muted-foreground">{formatKg(b.availableKg)} left</p>
+                <p className="mt-1 text-right text-xs text-muted-foreground"><T vars={{ kg: formatKg(b.availableKg) }}>{"{kg} left"}</T></p>
               </li>
             );
           })}
         </ol>
       )}
       <Link href="/batches?sort=harvest-asc" className="mt-2 inline-block text-sm font-semibold text-paddy-800 underline-offset-4 hover:underline">
-        See every batch by harvest date
+        <T>See every batch by harvest date</T>
       </Link>
     </section>
   );

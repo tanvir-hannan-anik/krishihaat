@@ -1,6 +1,7 @@
 import { TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { Label } from "@/components/ui/label";
+import { T } from "@/i18n/t";
 
 /** Label + control + error line under the field (assignment: show errors under the field). */
 export function FormField({
@@ -22,7 +23,7 @@ export function FormField({
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
         <Label htmlFor={id} className="font-semibold text-ink">
-          {label}
+          <T>{label}</T>
         </Label>
         {action}
       </div>
@@ -30,7 +31,7 @@ export function FormField({
       {error ? (
         <p id={`${id}-error`} role="alert" className="flex items-center gap-1.5 text-sm text-khata-700">
           <TriangleAlert className="size-3.5 shrink-0" aria-hidden />
-          {error}
+          <T>{error}</T>
         </p>
       ) : (
         hint

@@ -18,10 +18,11 @@ import { BD_PHONE_REGEX } from "@/features/auth/schemas";
 import { useCreateOrder } from "@/features/orders/api";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { ApiError } from "@/lib/api/errors";
-import { formatBDT, formatDate } from "@/lib/format";
+import { formatBDT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { SessionUser } from "@/types/auth";
 import { GATEWAY_LABEL, type Batch } from "@/types/domain";
+import { useT } from "@/i18n/t";
 
 /**
  * "Reserve your kilos" (P6, P7, P8), every case from kit 03b:
@@ -32,18 +33,19 @@ import { GATEWAY_LABEL, type Batch } from "@/types/domain";
  */
 export function ReservePanel({ batch }: { batch: Batch }) {
   const { user, role, isPending } = useCurrentUser();
+  const { t, n, date } = useT();
   const sample = batch.minOrderKg * batch.pricePerKg + batch.deliveryCharge;
 
   let body: React.ReactNode;
   if (batch.status !== "open") {
-    body = <Blocked label="Not taking orders" note="This batch has left the farm or was cancelled." />;
+    body = <Blocked label={t("Not taking orders")} note={t("This batch has left the farm or was cancelled.")} />;
   } else if (batch.isSoldOut) {
-    body = <Blocked label="Sold out" note="Every kilo of this batch is reserved." />;
+    body = <Blocked label={t("Sold out")} note={t("Every kilo of this batch is reserved.")} />;
   } else if (!batch.isOrderable) {
-    body = <Blocked label="Pre-orders closed" note={`Orders closed on harvest day, ${formatDate(batch.harvestDate)}.`} />;
+    body = <Blocked label={t("Pre-orders closed")} note={t("Orders closed on harvest day, {date}.", { date: date(batch.harvestDate) })} />;
   } else if (isPending) {
     body = (
-      <div className="space-y-3" aria-busy="true" aria-label="Checking your account">
+      <div className="space-y-3" aria-busy="true" aria-label={t("Checking your account")}>
         <Skeleton className="h-12 w-full" />
         <Skeleton className="h-12 w-full" />
       </div>
@@ -53,14 +55,14 @@ export function ReservePanel({ batch }: { batch: Batch }) {
       <div>
         <Button asChild size="xl" className="w-full">
           <Link href={`/login?redirect=${encodeURIComponent(`/batches/${batch._id}`)}`}>
-            <Lock /> Log in to reserve
+            <Lock /> {t("Log in to reserve")}
           </Link>
         </Button>
-        <p className="mt-3 text-sm text-muted-foreground">You&apos;ll come straight back here after logging in.</p>
+        <p className="mt-3 text-sm text-muted-foreground">{t("You'll come straight back here after logging in.")}</p>
       </div>
     );
   } else if (role !== "user") {
-    body = <Blocked label={`Pay ${formatBDT(sample)} and reserve`} note="Only buyer accounts can place orders." />;
+    body = <Blocked label={t("Pay {amount} and reserve", { amount: n(formatBDT(sample)) })} note={t("Only buyer accounts can place orders.")} />;
   } else {
     body = <OrderForm batch={batch} user={user} />;
   }
@@ -68,11 +70,11 @@ export function ReservePanel({ batch }: { batch: Batch }) {
   return (
     <section id="reserve" aria-labelledby="reserve-title" className="khata scroll-mt-24 pr-5 pt-5 pb-6 shadow-lift sm:pr-6">
       <h2 id="reserve-title" className="text-2xl text-ink">
-        Reserve your kilos
+        {t("Reserve your kilos")}
       </h2>
       <p className="mt-2 flex items-baseline gap-1.5">
-        <span className="font-display text-4xl font-bold tracking-tight text-ink">{formatBDT(batch.pricePerKg)}</span>
-        <span className="text-muted-foreground">per kg</span>
+        <span className="font-display text-4xl font-bold tracking-tight text-ink">{n(formatBDT(batch.pricePerKg))}</span>
+        <span className="text-muted-foreground">{t("per kg")}</span>
       </p>
       <div className="mt-5">{body}</div>
     </section>
@@ -93,6 +95,7 @@ function Blocked({ label, note }: { label: string; note: string }) {
 function OrderForm({ batch, user }: { batch: Batch; user: SessionUser }) {
   const router = useRouter();
   const createOrder = useCreateOrder();
+  const { t, n, place } = useT();
   const [redirecting, setRedirecting] = useState(false);
   const [gatewayName, setGatewayName] = useState("the payment page");
   const min = batch.minOrderKg;
@@ -179,9 +182,9 @@ function OrderForm({ batch, user }: { batch: Batch; user: SessionUser }) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-      <FormField id="quantityKg" label="Quantity" error={errors.quantityKg?.message} hint={<Hint>Minimum {min} kg. {max.toLocaleString("en-IN")} kg left.</Hint>}>
+      <FormField id="quantityKg" label={t("Quantity")} error={errors.quantityKg?.message} hint={<Hint>{t("Minimum {min} kg. {max} kg left.", { min, max })}</Hint>}>
         <div className="flex h-14 items-center gap-2 rounded-lg border-2 border-paddy-800 bg-white px-2">
-          <Button type="button" variant="secondary" size="icon-lg" onClick={() => step(-1)} disabled={busy || (validQty ?? min) <= min} aria-label="One kilo less">
+          <Button type="button" variant="secondary" size="icon-lg" onClick={() => step(-1)} disabled={busy || (validQty ?? min) <= min} aria-label={t("One kilo less")}>
             <Minus />
           </Button>
           <div className="flex flex-1 items-baseline justify-center gap-1">
@@ -198,42 +201,42 @@ function OrderForm({ batch, user }: { batch: Batch; user: SessionUser }) {
               className="w-20 bg-transparent text-right font-display text-2xl font-bold text-ink outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               {...register("quantityKg", { valueAsNumber: true })}
             />
-            <span className="font-display text-2xl font-bold text-ink">kg</span>
+            <span className="font-display text-2xl font-bold text-ink">{t("kg")}</span>
           </div>
-          <Button type="button" size="icon-lg" onClick={() => step(1)} disabled={busy || (validQty ?? 0) >= max} aria-label="One kilo more">
+          <Button type="button" size="icon-lg" onClick={() => step(1)} disabled={busy || (validQty ?? 0) >= max} aria-label={t("One kilo more")}>
             <Plus />
           </Button>
         </div>
       </FormField>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-        <ReadOnly id="buyerName" label="Name" value={user.name} />
-        <ReadOnly id="buyerEmail" label="Email" value={user.email} />
+        <ReadOnly id="buyerName" label={t("Name")} value={user.name} />
+        <ReadOnly id="buyerEmail" label={t("Email")} value={user.email} />
       </div>
 
-      <FormField id="buyerPhone" label="Phone" error={errors.buyerPhone?.message}>
+      <FormField id="buyerPhone" label={t("Phone")} error={errors.buyerPhone?.message}>
         <div className="relative">
           <Phone className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input id="buyerPhone" type="tel" autoComplete="tel" disabled={busy} aria-invalid={Boolean(errors.buyerPhone)} className={cn(fieldInputClass, "pl-10")} {...register("buyerPhone")} />
         </div>
       </FormField>
 
-      <FormField id="deliveryDistrict" label="Delivery district" error={errors.deliveryDistrict?.message}>
+      <FormField id="deliveryDistrict" label={t("Delivery district")} error={errors.deliveryDistrict?.message}>
         <Controller
           control={control}
           name="deliveryDistrict"
           render={({ field }) => (
             <Select value={field.value} onValueChange={field.onChange} disabled={busy}>
               <SelectTrigger id="deliveryDistrict" onBlur={field.onBlur} aria-invalid={Boolean(errors.deliveryDistrict)} className={cn(fieldInputClass, "h-12! w-full")}>
-                <SelectValue placeholder="Choose a district" />
+                <SelectValue placeholder={t("Choose a district")} />
               </SelectTrigger>
               <SelectContent position="popper" className="max-h-72">
                 {Object.entries(DISTRICTS_BY_DIVISION).map(([division, districts]) => (
                   <SelectGroup key={division}>
-                    <SelectLabel>{division}</SelectLabel>
+                    <SelectLabel>{t("{d} division", { d: division })}</SelectLabel>
                     {districts.map((d) => (
                       <SelectItem key={d} value={d}>
-                        {d}
+                        {place(d)}
                       </SelectItem>
                     ))}
                   </SelectGroup>
@@ -244,13 +247,13 @@ function OrderForm({ batch, user }: { batch: Batch; user: SessionUser }) {
         />
       </FormField>
 
-      <FormField id="deliveryAddress" label="Deliver to" error={errors.deliveryAddress?.message}>
+      <FormField id="deliveryAddress" label={t("Deliver to")} error={errors.deliveryAddress?.message}>
         <div className="relative">
           <Home className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
             id="deliveryAddress"
             autoComplete="street-address"
-            placeholder="House, road, area"
+            placeholder={t("House, road, area")}
             disabled={busy}
             aria-invalid={Boolean(errors.deliveryAddress)}
             className={cn(fieldInputClass, "pl-10")}
@@ -262,25 +265,31 @@ function OrderForm({ batch, user }: { batch: Batch; user: SessionUser }) {
       <dl className="space-y-2 pt-1 text-sm" aria-live="polite">
         <div className="flex justify-between text-muted-foreground">
           <dt>
-            {validQty ?? "–"} kg × {formatBDT(batch.pricePerKg)}
+            {n(`${validQty ?? "–"} kg × ${formatBDT(batch.pricePerKg)}`)}
           </dt>
-          <dd>{validQty ? formatBDT(subtotal) : "–"}</dd>
+          <dd>{validQty ? n(formatBDT(subtotal)) : "–"}</dd>
         </div>
         <div className="flex justify-between text-muted-foreground">
-          <dt>Delivery charge</dt>
-          <dd>{formatBDT(batch.deliveryCharge)}</dd>
+          <dt>{t("Delivery charge")}</dt>
+          <dd>{n(formatBDT(batch.deliveryCharge))}</dd>
         </div>
         <div className="flex items-baseline justify-between border-t-2 border-ink/70 pt-3">
-          <dt className="font-semibold text-ink">Total</dt>
-          <dd className="font-display text-3xl font-bold tracking-tight text-ink">{total !== null ? formatBDT(total) : "–"}</dd>
+          <dt className="font-semibold text-ink">{t("Total")}</dt>
+          <dd className="font-display text-3xl font-bold tracking-tight text-ink">{total !== null ? n(formatBDT(total)) : "–"}</dd>
         </div>
       </dl>
 
       <Button type="submit" variant="reserve" size="xl" className="w-full" disabled={busy} aria-busy={busy}>
-        {redirecting ? `Opening ${gatewayName}…` : createOrder.isPending ? "Creating your order…" : total !== null ? `Pay ${formatBDT(total)} and reserve` : "Pay and reserve"}
+        {redirecting
+          ? t("Opening {name}…", { name: gatewayName })
+          : createOrder.isPending
+            ? t("Creating your order…")
+            : total !== null
+              ? t("Pay {amount} and reserve", { amount: n(formatBDT(total)) })
+              : t("Pay and reserve")}
       </Button>
       <p className="text-sm text-muted-foreground">
-        You&apos;ll pay on a secure payment page. The final amount is set by KrishiHaat, not your browser, before you pay.
+        {t("You'll pay on a secure payment page. The final amount is set by KrishiHaat, not your browser, before you pay.")}
       </p>
     </form>
   );
@@ -291,7 +300,7 @@ function ReadOnly({ id, label, value }: { id: string; label: string; value: stri
     <FormField id={id} label={label}>
       <div className="relative">
         <Input id={id} value={value} readOnly aria-readonly className={cn(fieldInputClass, "truncate bg-sunk pr-9 text-ink/80")} />
-        <Lock className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-label="From your account" />
+        <Lock className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-label="From your account / আপনার অ্যাকাউন্ট থেকে" />
       </div>
     </FormField>
   );

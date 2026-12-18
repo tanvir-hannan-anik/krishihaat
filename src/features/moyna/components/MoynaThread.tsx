@@ -7,6 +7,7 @@ import type { ChatMessage } from "../types";
 import { MoynaBatchCard } from "./MoynaBatchCard";
 import { TypingDots } from "./MoynaFigure";
 import { MoynaText } from "./MoynaText";
+import { T } from "@/i18n/t";
 
 const enter = { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.25 } };
 
@@ -35,7 +36,7 @@ export function MoynaThread({
                 compact ? "px-3.5 py-2.5 text-[15px]" : "px-4 py-3",
               )}
             >
-              <span className="sr-only">You: </span>
+              <span className="sr-only"><T>{"You: "}</T></span>
               {m.text}
             </p>
           </motion.li>
@@ -43,8 +44,8 @@ export function MoynaThread({
           <motion.li key={m.id} {...enter} className="flex items-start gap-3" role="alert">
             <Moyna pose={m.error.kind === "limit" || m.error.kind === "unavailable" ? "sleep" : "sorry"} size={avatar} />
             <div className={cn("max-w-[85%] rounded-lg border border-khata-100 bg-khata-50", compact ? "px-3.5 py-2.5" : "px-5 py-3.5")}>
-              <p className="font-semibold text-khata-800">{m.error.title}</p>
-              <p className="mt-0.5 text-sm text-khata-700">{m.error.detail}</p>
+              <p className="font-semibold text-khata-800"><T>{m.error.title}</T></p>
+              <p className="mt-0.5 text-sm text-khata-700"><T>{m.error.detail}</T></p>
             </div>
           </motion.li>
         ) : (
@@ -59,7 +60,7 @@ export function MoynaThread({
               <span className="sr-only">Moyna: </span>
               <MoynaText text={m.text} />
               {m.batches && m.batches.length > 0 && (
-                <ul className="mt-3 space-y-2" aria-label="Batches Moyna suggests">
+                <ul className="mt-3 space-y-2" aria-label="Batches Moyna suggests / ময়নার পরামর্শ">
                   {m.batches.map((b) => (
                     <li key={b._id}>
                       <MoynaBatchCard batch={b} compact={compact} onOpen={onNavigate} />
@@ -76,7 +77,7 @@ export function MoynaThread({
           <Moyna pose="avatar" size={avatar} />
           <div className="flex items-center gap-3 rounded-lg border border-line bg-white px-4 py-3">
             <TypingDots />
-            <span className="text-sm text-muted-foreground">Moyna is checking the open batches…</span>
+            <span className="text-sm text-muted-foreground"><T>Moyna is checking the open batches…</T></span>
           </div>
         </motion.li>
       )}

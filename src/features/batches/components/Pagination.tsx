@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { batchQueryString, type BatchQuery } from "../query";
+import { N, T } from "@/i18n/t";
 
 /** Every page up to 7 (1 2 3 4 5 6 7); beyond that a window: 1 … 4 5 6 … 12 */
 function pageWindow(page: number, totalPages: number): (number | "gap")[] {
@@ -51,7 +52,7 @@ export function Pagination({
               "border-line bg-white px-5 text-ink hover:bg-paddy-50",
             )}
           >
-            Previous
+            <T>Previous</T>
           </Link>
         ) : (
           <span
@@ -61,7 +62,7 @@ export function Pagination({
               "border-line bg-white px-5 font-normal text-muted-foreground/60",
             )}
           >
-            Previous
+            <T>Previous</T>
           </span>
         )}
         {pageWindow(page, totalPages).map((p, i) =>
@@ -86,7 +87,7 @@ export function Pagination({
                   : "border-line bg-white text-ink hover:bg-paddy-50",
               )}
             >
-              {p}
+              <N>{p}</N>
             </Link>
           ),
         )}
@@ -98,7 +99,7 @@ export function Pagination({
               "border-line bg-white px-5 text-ink hover:bg-paddy-50",
             )}
           >
-            Next
+            <T>Next</T>
           </Link>
         ) : (
           <span
@@ -108,12 +109,12 @@ export function Pagination({
               "border-line bg-white px-5 font-normal text-muted-foreground/60",
             )}
           >
-            Next
+            <T>Next</T>
           </span>
         )}
       </div>
       <p className="text-sm text-muted-foreground">
-        Page {page} of {totalPages}
+        <T vars={{ page, total: totalPages }}>{"Page {page} of {total}"}</T>
       </p>
     </nav>
   );

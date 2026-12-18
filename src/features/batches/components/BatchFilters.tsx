@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 import { CROP_CATEGORIES } from "@/constants/categories";
 import { DISTRICTS_BY_DIVISION } from "@/constants/districts";
 import { batchQueryString, parseBatchQuery, SORT_OPTIONS, type BatchQuery } from "../query";
+import { useT } from "@/i18n/t";
 
 const ALL = "all";
 const triggerClass =
@@ -25,6 +26,7 @@ export function BatchFilters() {
   const query = parseBatchQuery(params);
   const [pending, startTransition] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { t, place } = useT();
 
   // Local text follows the URL (Back button, "Clear filters"), but not the value we just pushed
   // ourselves, or typing ahead of the debounce would be overwritten.
@@ -59,7 +61,7 @@ export function BatchFilters() {
   return (
     <form
       role="search"
-      aria-label="Filter harvest batches"
+      aria-label={t("Filter harvest batches")}
       onSubmit={(e) => {
         e.preventDefault();
         pushSearch(text);
@@ -73,13 +75,13 @@ export function BatchFilters() {
           type="search"
           value={text}
           onChange={(e) => onType(e.target.value)}
-          placeholder="Search by batch or crop, e.g. mango"
-          aria-label="Search by batch title or crop name"
+          placeholder={t("Search by batch or crop, e.g. mango")}
+          aria-label={t("Search by batch title or crop name")}
           maxLength={80}
           className="h-12 rounded-lg border-line bg-white pr-10 pl-11 text-base [&::-webkit-search-cancel-button]:hidden"
         />
         {pending ? (
-          <LoaderCircle className="absolute top-1/2 right-4 size-4 -translate-y-1/2 animate-spin text-muted-foreground" aria-label="Updating results" />
+          <LoaderCircle className="absolute top-1/2 right-4 size-4 -translate-y-1/2 animate-spin text-muted-foreground" aria-label={t("Updating results")} />
         ) : (
           text && (
             <button
@@ -89,7 +91,7 @@ export function BatchFilters() {
                 pushSearch("");
               }}
               className="absolute top-1/2 right-3 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-ink"
-              aria-label="Clear search"
+              aria-label={t("Clear search")}
             >
               <X className="size-4" />
             </button>
@@ -98,33 +100,33 @@ export function BatchFilters() {
       </div>
 
       <Select value={query.category ?? ALL} onValueChange={(v) => go({ category: v === ALL ? undefined : (v as BatchQuery["category"]) })}>
-        <SelectTrigger className={triggerClass} aria-label="Crop category">
+        <SelectTrigger className={triggerClass} aria-label={t("Crop category")}>
           <LayoutGrid className="size-4" aria-hidden />
           <SelectValue />
         </SelectTrigger>
         <SelectContent position="popper">
-          <SelectItem value={ALL}>All categories</SelectItem>
+          <SelectItem value={ALL}>{t("All categories")}</SelectItem>
           {CROP_CATEGORIES.map((c) => (
             <SelectItem key={c} value={c}>
-              {c}
+              {place(c)}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
 
       <Select value={query.district ?? ALL} onValueChange={(v) => go({ district: v === ALL ? undefined : v })}>
-        <SelectTrigger className={triggerClass} aria-label="District">
+        <SelectTrigger className={triggerClass} aria-label={t("District")}>
           <MapPin className="size-4" aria-hidden />
           <SelectValue />
         </SelectTrigger>
         <SelectContent position="popper" className="max-h-80">
-          <SelectItem value={ALL}>All districts</SelectItem>
+          <SelectItem value={ALL}>{t("All districts")}</SelectItem>
           {Object.entries(DISTRICTS_BY_DIVISION).map(([division, districts]) => (
             <SelectGroup key={division}>
-              <SelectLabel>{division}</SelectLabel>
+              <SelectLabel>{t("{d} division", { d: place(division) })}</SelectLabel>
               {districts.map((d) => (
                 <SelectItem key={d} value={d}>
-                  {d}
+                  {place(d)}
                 </SelectItem>
               ))}
             </SelectGroup>
@@ -133,14 +135,14 @@ export function BatchFilters() {
       </Select>
 
       <Select value={query.sort ?? "newest"} onValueChange={(v) => go({ sort: v as BatchQuery["sort"] })}>
-        <SelectTrigger className={triggerClass} aria-label="Sort batches">
+        <SelectTrigger className={triggerClass} aria-label={t("Sort batches")}>
           <ArrowDownUp className="size-4" aria-hidden />
           <SelectValue />
         </SelectTrigger>
         <SelectContent position="popper">
           {SORT_OPTIONS.map((o) => (
             <SelectItem key={o.value} value={o.value}>
-              {o.label}
+              {t(o.label)}
             </SelectItem>
           ))}
         </SelectContent>

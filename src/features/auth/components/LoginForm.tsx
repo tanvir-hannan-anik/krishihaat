@@ -17,6 +17,7 @@ import { authErrorMessage, oauthErrorMessage } from "../auth-errors";
 import { loginSchema, type LoginValues } from "../schemas";
 import { fieldInputClass, FormField } from "./FormField";
 import { GoogleButton } from "./GoogleButton";
+import { useT } from "@/i18n/t";
 
 export function LoginForm() {
   const router = useRouter();
@@ -36,6 +37,7 @@ export function LoginForm() {
     if (oauthError) toast.error(oauthError, { id: "oauth-error" });
   }, [oauthError]);
 
+  const { t } = useT();
   const onSubmit = async (values: LoginValues) => {
     setFormError(null);
     const { data, error } = await authClient.signIn.email({ email: values.email, password: values.password });
@@ -46,15 +48,15 @@ export function LoginForm() {
       return;
     }
     clearAccessToken(); // any token cached for a previous account is dropped
-    toast.success(`Welcome back, ${data.user.name.split(" ")[0]}!`);
+    toast.success(t("Welcome back, {name}!", { name: data.user.name.split(" ")[0] }));
     router.replace(redirectTo ?? roleHome(data.user.role));
     router.refresh();
   };
 
   return (
     <div>
-      <h1 className="font-display text-4xl font-bold tracking-tight text-ink">Log in</h1>
-      <p className="mt-2 text-muted-foreground">Welcome back. Pick up where your harvest left off.</p>
+      <h1 className="font-display text-4xl font-bold tracking-tight text-ink">{t("Log in")}</h1>
+      <p className="mt-2 text-muted-foreground">{t("Welcome back. Pick up where your harvest left off.")}</p>
 
       <div className="mt-8">
         <GoogleButton redirectTo={redirectTo ?? "/dashboard"} />
@@ -62,7 +64,7 @@ export function LoginForm() {
 
       <div className="my-6 flex items-center gap-4 text-sm text-muted-foreground">
         <span className="h-px flex-1 bg-line" />
-        or
+        {t("or")}
         <span className="h-px flex-1 bg-line" />
       </div>
 
@@ -90,7 +92,7 @@ export function LoginForm() {
               id="password"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
-              placeholder="Your password"
+              placeholder={t("Your password")}
               aria-invalid={Boolean(errors.password || formError)}
               aria-describedby={errors.password ? "password-error" : undefined}
               className={cn(fieldInputClass, "pr-11 pl-11")}
@@ -100,7 +102,7 @@ export function LoginForm() {
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               className="absolute top-1/2 right-3 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-ink"
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-label={showPassword ? t("Hide password") : t("Show password")}
             >
               {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
             </button>
@@ -109,23 +111,23 @@ export function LoginForm() {
 
         {formError && (
           <p role="alert" className="rounded-lg border border-khata-300 bg-khata-50 px-3 py-2 text-sm text-khata-700">
-            {formError}
+            {t(formError)}
           </p>
         )}
 
         <Button type="submit" size="xl" className="w-full" disabled={isSubmitting}>
           {isSubmitting && <Loader2 className="size-5 animate-spin" />}
-          {isSubmitting ? "Logging in…" : "Log in"}
+          {isSubmitting ? t("Logging in…") : t("Log in")}
         </Button>
       </form>
 
       <p className="mt-8 text-center text-muted-foreground">
-        New to KrishiHaat?{" "}
+        {t("New to KrishiHaat?")}{" "}
         <Link
           href={redirectTo ? `/register?redirect=${encodeURIComponent(redirectTo)}` : "/register"}
           className="font-semibold text-paddy-800 underline-offset-4 hover:underline"
         >
-          Create an account
+          {t("Create an account")}
         </Link>
       </p>
     </div>

@@ -3,6 +3,7 @@ import { BatchImage } from "@/features/batches/components/BatchImage";
 import { formatBDT, formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { MoynaBatch } from "../types";
+import { N, T } from "@/i18n/t";
 
 /**
  * A batch Moyna recommends (kit 05 / M4): photo, farm, harvest day, kilos left, price, link to the batch.
@@ -11,7 +12,7 @@ import type { MoynaBatch } from "../types";
 export function MoynaBatchCard({ batch, compact, onOpen }: { batch: MoynaBatch; compact?: boolean; onOpen?: () => void }) {
   const price = (
     <p className="font-display text-lg font-bold whitespace-nowrap text-ink">
-      {formatBDT(batch.pricePerKg)}
+      <N>{formatBDT(batch.pricePerKg)}</N>
       <span className="text-sm font-normal text-muted-foreground">/kg</span>
     </p>
   );
@@ -32,7 +33,7 @@ export function MoynaBatchCard({ batch, compact, onOpen }: { batch: MoynaBatch; 
         {compact ? (
           <div className="mt-1 flex items-center justify-between gap-2">
             {price}
-            <span className="text-sm font-semibold text-paddy-700 group-hover:underline">Open</span>
+            <span className="text-sm font-semibold text-paddy-700 group-hover:underline"><T>Open</T></span>
           </div>
         ) : (
           <p className="mt-0.5 text-sm text-paddy-700">
@@ -43,7 +44,7 @@ export function MoynaBatchCard({ batch, compact, onOpen }: { batch: MoynaBatch; 
       {!compact && (
         <div className="shrink-0 text-right">
           {price}
-          <p className="mt-1 text-sm font-semibold text-paddy-700 group-hover:underline">Open batch</p>
+          <p className="mt-1 text-sm font-semibold text-paddy-700 group-hover:underline"><T>Open batch</T></p>
         </div>
       )}
     </Link>

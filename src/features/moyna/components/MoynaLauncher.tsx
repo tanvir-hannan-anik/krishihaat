@@ -14,6 +14,7 @@ import { FOLLOW_UP_QUESTIONS, MoynaComposer, MoynaSuggestions, STARTER_QUESTIONS
 import { MoynaCharacter } from "./MoynaCharacter";
 import { MoynaFigure } from "./MoynaFigure";
 import { MoynaThread } from "./MoynaThread";
+import { useT } from "@/i18n/t";
 
 /** Pages where the floating helper would get in the way (or is already the whole page). */
 const HIDDEN_ON = [/^\/ask-moyna/, /^\/login/, /^\/register/, /^\/dashboard\/(operator|admin)/, /^\/payment\//];
@@ -30,6 +31,7 @@ export function MoynaLauncher() {
   const pathname = usePathname() ?? "/";
   const chat = useMoynaChat();
   const { access, state, messages, pending, send } = chat;
+  const { t } = useT();
   const open = state.open;
   const [greeting, setGreeting] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -111,7 +113,7 @@ export function MoynaLauncher() {
           <motion.section
             key="panel"
             role="dialog"
-            aria-label="Chat with Moyna"
+            aria-label={t("Chat with Moyna")}
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
@@ -126,7 +128,7 @@ export function MoynaLauncher() {
             )}
           >
             <header className="flex items-center gap-3 bg-paddy-800 px-4 py-3 text-white">
-              <button type="button" onClick={() => moynaStore.setOpen(false)} className="-ml-1 rounded-md p-1.5 hover:bg-white/10 sm:hidden" aria-label="Close chat">
+              <button type="button" onClick={() => moynaStore.setOpen(false)} className="-ml-1 rounded-md p-1.5 hover:bg-white/10 sm:hidden" aria-label={t("Close chat")}>
                 <ArrowLeft className="size-5" />
               </button>
               <span className="grid size-11 shrink-0 place-items-center rounded-full bg-turmeric-500">
@@ -135,18 +137,18 @@ export function MoynaLauncher() {
               <div className="min-w-0 flex-1">
                 <p className="font-display text-lg leading-tight font-semibold">Moyna</p>
                 <p className="truncate text-sm text-white/75" aria-live="polite">
-                  {pending ? "Checking the open batches…" : "Usually answers in a few seconds"}
+                  {pending ? t("Checking the open batches…") : t("Usually answers in a few seconds")}
                 </p>
               </div>
               {messages.length > 0 && (
-                <button type="button" onClick={() => moynaStore.startNew()} className="rounded-md p-2 hover:bg-white/10" aria-label="New conversation" title="New conversation">
+                <button type="button" onClick={() => moynaStore.startNew()} className="rounded-md p-2 hover:bg-white/10" aria-label={t("New conversation")} title={t("New conversation")}>
                   <SquarePen className="size-[18px]" />
                 </button>
               )}
-              <Link href="/ask-moyna" className="hidden rounded-md p-2 hover:bg-white/10 sm:block" aria-label="Open Ask Moyna full page" title="Open full page">
+              <Link href="/ask-moyna" className="hidden rounded-md p-2 hover:bg-white/10 sm:block" aria-label={t("Open Ask Moyna full page")} title={t("Open full page")}>
                 <Maximize2 className="size-[18px]" />
               </Link>
-              <button type="button" onClick={() => moynaStore.setOpen(false)} className="hidden rounded-md p-2 hover:bg-white/10 sm:block" aria-label="Close chat">
+              <button type="button" onClick={() => moynaStore.setOpen(false)} className="hidden rounded-md p-2 hover:bg-white/10 sm:block" aria-label={t("Close chat")}>
                 <X className="size-5" />
               </button>
             </header>
@@ -155,14 +157,14 @@ export function MoynaLauncher() {
               {messages.length === 0 ? (
                 <div className="flex flex-col items-center text-center">
                   <MoynaFigure pose={pending ? "think" : "hello"} size={104} />
-                  <h2 className="mt-3 text-2xl text-ink">Hello! I&apos;m Moyna.</h2>
+                  <h2 className="mt-3 text-2xl text-ink">{t("Hello! I'm Moyna.")}</h2>
                   <p className="mt-1 max-w-xs text-[15px] text-muted-foreground">
-                    I can find a batch, compare prices, or tell you how to store what you bought.
+                    {t("I can find a batch, compare prices, or tell you how to store what you bought.")}
                   </p>
                   <div className="mt-5 w-full text-left">
                     <MoynaSuggestions
                       layout="stack"
-                      questions={STARTER_QUESTIONS}
+                      questions={STARTER_QUESTIONS.map((q) => t(q))}
                       disabled={pending}
                       onPick={(q) => (access === "buyer" ? void send(q) : moynaStore.setDraft(q))}
                     />
@@ -228,7 +230,7 @@ export function MoynaLauncher() {
             toggle();
           }}
           onPointerEnter={react}
-          aria-label={open ? "Close chat with Moyna" : "Chat with Moyna, our harvest helper"}
+          aria-label={open ? t("Close chat with Moyna") : t("Chat with Moyna, our harvest helper")}
           aria-expanded={open}
           data-moyna-activity={activity}
           whileTap={{ scale: 0.95 }}

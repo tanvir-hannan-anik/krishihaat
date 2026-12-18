@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { MoynaFigure } from "@/features/moyna/components/MoynaFigure";
 import { moynaStore } from "@/features/moyna/store";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useT } from "@/i18n/t";
 
 const QUESTIONS = ["Which mango batch harvests first?", "Help me pick rice for biryani", "What's the cheapest honey right now?"];
 
@@ -15,6 +16,7 @@ const QUESTIONS = ["Which mango batch harvests first?", "Help me pick rice for b
  */
 export function AskMoynaBand() {
   const { role, isPending } = useCurrentUser();
+  const { t } = useT();
   if (!isPending && role && role !== "user") return null;
 
   return (
@@ -28,31 +30,30 @@ export function AskMoynaBand() {
 
         <div className="khata py-8 pr-6 sm:pr-10">
           <p className="flex items-center gap-2 text-sm font-semibold text-turmeric-700">
-            <Sparkles className="size-4" aria-hidden /> AI harvest helper
+            <Sparkles className="size-4" aria-hidden /> {t("AI harvest helper")}
           </p>
           <h2 id="moyna-band-title" className="mt-3 text-4xl tracking-tight text-ink sm:text-5xl">
-            Not sure what to pre-order? Ask Moyna.
+            {t("Not sure what to pre-order? Ask Moyna.")}
           </h2>
           <p className="mt-4 max-w-xl text-muted-foreground">
-            Moyna knows every batch that is open right now: what harvests first, what fits your budget, what reaches your district, and how
-            to store it once it arrives.
+            {t("Moyna knows every batch that is open right now: what harvests first, what fits your budget, what reaches your district, and how to store it once it arrives.")}
           </p>
           <ul className="mt-6 flex flex-wrap gap-2" aria-label="Ask Moyna">
             {QUESTIONS.map((q) => (
               <li key={q}>
                 <button
                   type="button"
-                  onClick={() => moynaStore.ask(q)}
+                  onClick={() => moynaStore.ask(t(q))}
                   className="rounded-full border border-line bg-white px-4 py-2 text-sm text-ink transition-colors hover:border-paddy-300 hover:bg-paddy-50"
                 >
-                  {q}
+                  {t(q)}
                 </button>
               </li>
             ))}
           </ul>
           <Button asChild size="xl" className="mt-8">
             <Link href="/ask-moyna">
-              Open Ask Moyna <ArrowRight />
+              {t("Open Ask Moyna")} <ArrowRight />
             </Link>
           </Button>
         </div>

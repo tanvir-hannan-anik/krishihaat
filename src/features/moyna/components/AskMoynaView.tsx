@@ -14,6 +14,7 @@ import { useMoynaChat } from "../useMoynaChat";
 import { FOLLOW_UP_QUESTIONS, MoynaComposer, MoynaSuggestions } from "./MoynaComposer";
 import { MoynaCharacter } from "./MoynaCharacter";
 import { MoynaThread } from "./MoynaThread";
+import { useT } from "@/i18n/t";
 
 /** The four starter cards on an empty chat: a topic, an icon and the question it sends. */
 const STARTERS: { icon: LucideIcon; topic: string; question: string }[] = [
@@ -23,21 +24,22 @@ const STARTERS: { icon: LucideIcon; topic: string; question: string }[] = [
   { icon: Snowflake, topic: "Storage", question: "How do I store lychee so it stays fresh?" },
 ];
 
-function when(ts: number) {
+function when(ts: number, t: (s: string) => string, lang: string) {
   const d = new Date(ts);
   const today = new Date();
   const days = Math.round((new Date(today.toDateString()).getTime() - new Date(d.toDateString()).getTime()) / 86_400_000);
-  if (days <= 0) return "Today";
-  if (days === 1) return "Yesterday";
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  if (days <= 0) return t("Today");
+  if (days === 1) return t("Yesterday");
+  return d.toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short" });
 }
 
 function ConversationList({ conversations, activeId, onPick, onDelete }: { conversations: Conversation[]; activeId: string | null; onPick: (id: string) => void; onDelete: (c: Conversation) => void }) {
+  const { t, lang } = useT();
   if (conversations.length === 0) {
     return (
       <div className="mx-3 rounded-lg border border-dashed border-line px-4 py-6 text-center text-sm text-muted-foreground">
         <MessagesSquare className="mx-auto mb-2 size-5 text-paddy-600" />
-        Your chats with Moyna will be listed here.
+        {t("Your chats with Moyna will be listed here.")}
       </div>
     );
   }
@@ -57,14 +59,14 @@ function ConversationList({ conversations, activeId, onPick, onDelete }: { conve
             <MessagesSquare className={cn("mt-0.5 size-4 shrink-0", c.id === activeId ? "text-paddy-700" : "text-muted-foreground")} />
             <span className="min-w-0">
               <span className={cn("block truncate text-ink", c.id === activeId && "font-semibold")}>{c.title}</span>
-              <span className="block text-sm text-muted-foreground">{when(c.updatedAt)}</span>
+              <span className="block text-sm text-muted-foreground">{when(c.updatedAt, t, lang)}</span>
             </span>
           </button>
           <button
             type="button"
             onClick={() => onDelete(c)}
             className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-khata-50 hover:text-khata-700 focus-visible:opacity-100 max-lg:opacity-100"
-            aria-label={`Delete chat "${c.title}"`}
+            aria-label={t("Delete chat \"{title}\"", { title: c.title })}
           >
             <Trash2 className="size-4" />
           </button>
@@ -85,6 +87,7 @@ export function AskMoynaView() {
   const [showList, setShowList] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { activity, react } = useMoynaActivity(pending ? "think" : null);
+  const { t } = useT();
 
   // Keep the newest message in view inside the scroll area (the page itself never scrolls here).
   useEffect(() => {
@@ -102,9 +105,9 @@ export function AskMoynaView() {
   const sidebar = (
     <>
       <Button className="w-full" size="lg" onClick={startNew}>
-        <Plus /> New conversation
+        <Plus /> {t("New conversation")}
       </Button>
-      <p className="mt-6 mb-2 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Earlier chats</p>
+      <p className="mt-6 mb-2 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{t("Earlier chats")}</p>
       <ConversationList
         conversations={state.conversations}
         activeId={state.activeId}
@@ -120,11 +123,11 @@ export function AskMoynaView() {
   return (
     <div className="grid h-[calc(100dvh-4rem)] min-h-[480px] overflow-hidden lg:h-[calc(100dvh-72px)] lg:grid-cols-[320px_minmax(0,1fr)]">
       {/* Desktop: earlier chats */}
-      <aside className="hidden min-h-0 flex-col border-r border-line bg-white lg:flex" aria-label="Your chats">
+      <aside className="hidden min-h-0 flex-col border-r border-line bg-white lg:flex" aria-label={t("Your chats")}>
         <div className="kh-thin-scroll min-h-0 flex-1 overflow-y-auto p-5">{sidebar}</div>
         <div className="m-5 mt-0 flex gap-3 rounded-lg bg-paddy-50 p-4 text-sm text-paddy-900">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-paddy-700" />
-          <p>Moyna only answers from batches that are open right now, so prices and kilos are always current.</p>
+          <p>{t("Moyna only answers from batches that are open right now, so prices and kilos are always current.")}</p>
         </div>
       </aside>
 
@@ -136,20 +139,20 @@ export function AskMoynaView() {
           </span>
           <div className="min-w-0 flex-1">
             <h1 id="ask-title" className="font-display text-xl leading-tight font-semibold text-ink">
-              Ask Moyna
+              {t("Ask Moyna")}
             </h1>
             <p className="flex items-center gap-1.5 truncate text-sm text-muted-foreground" aria-live="polite">
               <span className={cn("size-2 shrink-0 rounded-full", pending ? "animate-pulse bg-turmeric-500" : "bg-paddy-500")} aria-hidden />
-              {pending ? "Checking the open batches…" : "AI harvest helper · answers from today's open batches"}
+              {pending ? t("Checking the open batches…") : t("AI harvest helper · answers from today's open batches")}
             </p>
           </div>
           <Button variant="outline" size="sm" className="lg:hidden" onClick={() => setShowList((v) => !v)} aria-expanded={showList}>
-            <MessagesSquare /> <span className="max-sm:sr-only">Chats</span>
+            <MessagesSquare /> <span className="max-sm:sr-only">{t("Chats")}</span>
             {state.conversations.length > 0 && <span className="text-muted-foreground">{state.conversations.length}</span>}
           </Button>
           {messages.length > 0 && (
-            <Button variant="outline" size="sm" onClick={startNew} aria-label="New conversation">
-              <Plus /> <span className="max-sm:sr-only">New</span>
+            <Button variant="outline" size="sm" onClick={startNew} aria-label={t("New conversation")}>
+              <Plus /> <span className="max-sm:sr-only">{t("New")}</span>
             </Button>
           )}
         </header>
@@ -165,8 +168,8 @@ export function AskMoynaView() {
               className="absolute inset-x-0 top-[69px] z-20 max-h-[70%] overflow-y-auto border-b border-line bg-white p-4 shadow-lg lg:hidden"
             >
               <div className="mb-3 flex items-center justify-between">
-                <p className="font-semibold text-ink">Your chats</p>
-                <button type="button" onClick={() => setShowList(false)} className="rounded-md p-1.5 text-muted-foreground hover:bg-sunk" aria-label="Close chat list">
+                <p className="font-semibold text-ink">{t("Your chats")}</p>
+                <button type="button" onClick={() => setShowList(false)} className="rounded-md p-1.5 text-muted-foreground hover:bg-sunk" aria-label={t("Close chat list")}>
                   <X className="size-4" />
                 </button>
               </div>
@@ -186,24 +189,24 @@ export function AskMoynaView() {
                     <MoynaCharacter activity={activity} size={150} />
                   </span>
                 </button>
-                <h2 className="mt-3 text-3xl tracking-tight text-ink sm:text-4xl">Hello! I&apos;m Moyna.</h2>
+                <h2 className="mt-3 text-3xl tracking-tight text-ink sm:text-4xl">{t("Hello! I'm Moyna.")}</h2>
                 <p className="mt-2 max-w-md text-muted-foreground">
-                  Ask me about crops, prices, delivery or storage. I know every batch that is open for pre-order right now.
+                  {t("Ask me about crops, prices, delivery or storage. I know every batch that is open for pre-order right now.")}
                 </p>
-                <ul className="mt-7 grid w-full gap-3 text-left sm:grid-cols-2" aria-label="Suggested questions">
+                <ul className="mt-7 grid w-full gap-3 text-left sm:grid-cols-2" aria-label={t("Suggested questions")}>
                   {STARTERS.map(({ icon: Icon, topic, question }) => (
                     <li key={question}>
                       <button
                         type="button"
-                        onClick={() => pick(question)}
+                        onClick={() => pick(t(question))}
                         className="group flex h-full w-full items-start gap-3 rounded-xl border border-line bg-white p-4 transition hover:-translate-y-0.5 hover:border-paddy-300 hover:shadow-md"
                       >
                         <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-paddy-50 text-paddy-700 transition-colors group-hover:bg-paddy-700 group-hover:text-white">
                           <Icon className="size-5" />
                         </span>
                         <span>
-                          <span className="block text-xs font-semibold tracking-wider text-turmeric-700 uppercase">{topic}</span>
-                          <span className="mt-0.5 block text-[15px] text-ink">{question}</span>
+                          <span className="block text-xs font-semibold tracking-wider text-turmeric-700 uppercase">{t(topic)}</span>
+                          <span className="mt-0.5 block text-[15px] text-ink">{t(question)}</span>
                         </span>
                       </button>
                     </li>
@@ -222,13 +225,13 @@ export function AskMoynaView() {
             {messages.length > 0 && !pending && access === "buyer" && (
               <div className="kh-no-scrollbar -mx-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6">
                 <div className="w-max">
-                  <MoynaSuggestions questions={FOLLOW_UP_QUESTIONS} onPick={pick} />
+                  <MoynaSuggestions questions={FOLLOW_UP_QUESTIONS.map((q) => t(q))} onPick={pick} />
                 </div>
               </div>
             )}
             <MoynaComposer access={access} draft={state.draft} pending={pending} onSend={(t) => void send(t)} autoFocus />
             <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
-              <Info className="size-3.5" /> Moyna is an AI helper. Check the batch page before you pay.
+              <Info className="size-3.5" /> {t("Moyna is an AI helper. Check the batch page before you pay.")}
             </p>
           </div>
         </div>
@@ -237,10 +240,10 @@ export function AskMoynaView() {
       <ConfirmDialog
         open={Boolean(deleting)}
         onOpenChange={(o) => !o && setDeleting(null)}
-        title="Delete this chat?"
-        description={deleting ? `"${deleting.title}" will be removed from this browser. This can't be undone.` : ""}
-        confirmLabel="Delete chat"
-        cancelLabel="Keep it"
+        title={t("Delete this chat?")}
+        description={deleting ? t("\"{title}\" will be removed from this browser. This can't be undone.", { title: deleting.title }) : ""}
+        confirmLabel={t("Delete chat")}
+        cancelLabel={t("Keep it")}
         onConfirm={() => {
           if (deleting) moynaStore.remove(deleting.id);
           setDeleting(null);

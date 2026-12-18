@@ -23,6 +23,7 @@ import { ReservePanel } from "@/features/batches/components/ReservePanel";
 import { MoynaBatchTips } from "@/features/moyna/components/MoynaBatchTips";
 import { ShieldCheck } from "lucide-react";
 import type { Batch } from "@/types/domain";
+import { Place, T } from "@/i18n/t";
 
 export async function generateMetadata({
   params,
@@ -86,7 +87,7 @@ async function BatchDetails({
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <p className="text-sm text-muted-foreground">
-                {batch.category} · {batch.cropName}
+                <Place>{batch.category}</Place> · {batch.cropName}
               </p>
               {batch.status !== "open" && <StatusBadge status={batch.status} />}
               {batch.status === "open" && batch.isSoldOut && (
@@ -97,7 +98,7 @@ async function BatchDetails({
               {batch.title}
             </h1>
             <p className="mt-3 flex items-center gap-2 text-ink">
-              {batch.farmName}, {batch.district}
+              {batch.farmName}, <Place>{batch.district}</Place>
               <ShieldCheck
                 className="size-5 text-paddy-600"
                 aria-label="Verified farmer group"
@@ -110,7 +111,7 @@ async function BatchDetails({
 
             <section className="mt-12" aria-labelledby="about-harvest">
               <h2 id="about-harvest" className="text-2xl text-ink">
-                About this harvest
+                <T>About this harvest</T>
               </h2>
               <p className="mt-3 max-w-3xl text-lg leading-relaxed whitespace-pre-line text-ink/85">
                 {batch.description}
@@ -157,7 +158,7 @@ async function RelatedBatches({ batch }: { batch: Batch }) {
     <section className="border-t border-line" aria-labelledby="related-title">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <h2 id="related-title" className="text-3xl tracking-tight text-ink">
-          More {batch.category.toLowerCase()} batches
+          <T vars={{ c: batch.category }}>{"More {c} batches"}</T>
         </h2>
         <div className="mt-8">
           <BatchGrid batches={related} now={now} />

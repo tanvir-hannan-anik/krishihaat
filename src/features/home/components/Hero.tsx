@@ -6,6 +6,7 @@ import { Moyna } from "@/components/shared/Moyna";
 import { Button } from "@/components/ui/button";
 import { ClosingSoon, ClosingSoonSkeleton } from "./ClosingSoon";
 import { HeroIntro } from "./HeroIntro";
+import { T } from "@/i18n/t";
 
 /** H1: photo hero, headline, Browse Harvests + Sell Your Harvest, and the live "Closing soon" ledger. */
 export function Hero() {
@@ -27,22 +28,22 @@ export function Hero() {
               {
                 [
                   <h1 key="h" className="text-5xl leading-[1.02] font-bold tracking-tight sm:text-6xl lg:text-7xl">
-                    Buy the harvest before it&apos;s picked.
+                    <T>{"Buy the harvest before it's picked."}</T>
                   </h1>,
                   <p key="p" className="mt-6 max-w-xl text-lg text-white/85">
-                    Farmer groups list what they will harvest next. Reserve the kilos you want, pay online, and it reaches your door after harvest day.
+                    <T>Farmer groups list what they will harvest next. Reserve the kilos you want, pay online, and it reaches your door after harvest day.</T>
                   </p>,
                   <div key="b" className="mt-8 flex flex-wrap gap-3">
                     <Button asChild size="xl" variant="reserve">
-                      <Link href="/batches">Browse harvests</Link>
+                      <Link href="/batches"><T>Browse harvests</T></Link>
                     </Button>
                     <Button asChild size="xl" variant="outline" className="border-white bg-transparent text-white hover:bg-white/10 hover:text-white">
-                      <Link href="/register?as=operator">Sell your harvest</Link>
+                      <Link href="/register?as=operator"><T>Sell your harvest</T></Link>
                     </Button>
                   </div>,
                   <p key="t" className="mt-8 flex items-center gap-2 text-sm text-white/75">
                     <BadgeCheck className="size-4 text-turmeric-300" aria-hidden />
-                    Every farmer group is checked by our team before it can list a batch.
+                    <T>Every farmer group is checked by our team before it can list a batch.</T>
                   </p>,
                 ] as ReactNode[]
               }
