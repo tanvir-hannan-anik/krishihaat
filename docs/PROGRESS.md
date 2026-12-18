@@ -1,0 +1,28 @@
+# Progress Log (client)
+
+Update at the end of every segment. Master checklist: workspace `../REQUIREMENTS-CHECKLIST.md` (not committed).
+
+**Meaningful commits: 7 / 20** (Segments 2–4, pushed 2026-12-18)
+
+| Segment | Date | Scope | Client outcome | Commits |
+|---|---|---|---|---|
+| 1 | 2026-12-18 | Audit | Repo found empty (no commits) | 0 |
+| 2 | 2026-12-18 | Architecture | Docs: ARCHITECTURE, CONVENTIONS, DECISIONS, PRD, CLAUDE.md, README, `.env.example`, `.gitignore`. **No code yet.** Awaiting approval | see below |
+| 3–4 | 2026-12-18 | Scaffold + authentication | Next 16.5 (Cache Components, React Compiler), Tailwind 4 with kit tokens, Anek Bangla + Hind Siliguri, shadcn (radix-nova) + kit button variants, brand/Moyna/photo assets. Auth: BetterAuth client (jwtClient + additional fields), `/api/auth` rewrite, in-memory JWT cache + axios Bearer client, `proxy.ts`, cached `getServerSession`, `RoleGate` (session + role, inside Suspense). UI: auth-aware Navbar (skeleton, avatar menu, role badge, logout, mobile menu), footer, `/login` + `/register` (kit split screen, zod + RHF, errors under fields, toasts, live password checklist, 64-district grouped select, farm name for operators, Google button), dashboards with role gates + `/users/me` welcome card + operator verification banner, `/forbidden`, `not-found`. **Verified:** typecheck, lint, production build (dashboards PPR), 30/30 e2e checks against the real API | see below |
+
+## Suggested commits (on approval)
+1. `docs: add architecture, PRD and project context`
+2. `chore: scaffold Next.js 16 app with Tailwind v4 and shadcn/ui`
+3. `feat(theme): apply KrishiHaat kit tokens, fonts and brand assets`
+4. `feat(auth): add BetterAuth client, auth rewrite and API token client`
+5. `feat(auth): add route proxy, server session and role gates`
+6. `feat(auth): build login and register pages`
+7. `feat(layout): add auth-aware navbar, footer and dashboard placeholders`
+
+## Next
+- Owner: register the Google redirect URI and test Google sign-in in a browser (server `docs/AUTH-SETUP.md`).
+- Segment 5 per plan.
+
+## Known risks / spikes
+- `/api/auth` rewrite: verified locally (`next start`); Vercel and the live Google round trip still to verify.
+- TypeScript pinned to 5.x (resolved).
