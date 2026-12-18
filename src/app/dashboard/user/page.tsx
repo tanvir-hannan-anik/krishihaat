@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { WelcomeCard } from "@/features/dashboard/components/WelcomeCard";
+import { BuyerOverview } from "@/features/buyer/components/BuyerOverview";
 
 export const metadata: Metadata = { title: "My dashboard" };
 
 export default function UserDashboardPage() {
-  return <WelcomeCard />;
+  return <BuyerOverview />;
 }
